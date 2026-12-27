@@ -1,5 +1,12 @@
 import * as turf from "@turf/turf";
-import { bairrosData, regioesData, nomesBairros, getBairroDoDia } from "./data";
+import {
+  bairrosData,
+  regioesData,
+  nomesBairros,
+  getBairroDoDia,
+  getChaveDoDia,
+} from "./data";
+import { carregarPalpites, salvarPalpites } from "./storage";
 import {
   normalizeString,
   obterDirecao,
@@ -14,6 +21,7 @@ import {
   updateMelhorPalpite,
   updateDicaProximidade,
   setShareFeedback,
+  bloquearPalpites,
   clearResultado,
   appendMensagem,
   renderResultados,
@@ -26,22 +34,11 @@ import {
   configureMapBounds,
 } from "./map";
 
+const DISTANCIA_MAXIMA_COR = 25;
+
 function calcularCor(distance) {
-  let red;
-  let green;
-
-  if (distance <= 15) {
-    red = 255 - (distance / 15) * 255;
-    green = 255;
-  } else if (distance <= 25) {
-    red = 255;
-    green = (distance / 15) * 255;
-  } else {
-    red = 255;
-    green = 0;
-  }
-
-  return `rgb(${red}, ${green}, 42)`;
+  const proximidade = 1 - Math.min(distance / DISTANCIA_MAXIMA_COR, 1);
+  return `hsl(${proximidade * 120}, 100%, 45%)`;
 }
 
 function classificarProximidade(distance) {
@@ -61,7 +58,9 @@ function classificarProximidade(distance) {
 }
 
 export function initGame() {
-  const bairroPrinc = getBairroDoDia();
+  const hoje = new Date();
+  const diaDaPartida = getChaveDoDia(hoje);
+  const bairroPrinc = getBairroDoDia(hoje);
   const { map } = createGameMap(bairroPrinc);
   const elements = getElements();
 
@@ -69,16 +68,21 @@ export function initGame() {
     acertou: false,
     bairrocerto: "",
     bairrosDigitados: [],
+    palpitesEmOrdem: [],
     tentativas: 0,
   };
 
-  initAutocomplete(elements.input, nomesBairros, normalizeString);
+  const autocomplete = initAutocomplete(
+    elements.input,
+    nomesBairros,
+    normalizeString
+  );
   bindHelpModal(elements);
   addRegioesControl(map, regioesData);
   configureMapBounds(map);
   updateTentativas(elements.tentativasCount, state.tentativas);
   updateMelhorPalpite(elements.melhorPalpite, state.bairrosDigitados);
-  updateDicaProximidade(elements.dicaProximidade, state.bairrosDigitados);
+  updateDicaProximidade(elements.dicaProximidade, null);
 
   function compartilharProgresso() {
     const resumo = montarResumoCompartilhavel(state);
@@ -96,52 +100,38 @@ export function initGame() {
       });
   }
 
-  function processarTentativa() {
-    const textoDigitado = elements.input.value.trim();
+  function encontrarBairro(nome) {
+    const nomeNormalizado = normalizeString(nome).toLowerCase();
 
-    if (!textoDigitado) {
-      return;
-    }
-
-    const bairroNormalizado = normalizeString(textoDigitado).toLowerCase();
-    const feature = bairrosData.features.find(function (currentFeature) {
+    return bairrosData.features.find(function (feature) {
       return (
-        normalizeString(currentFeature.properties.nome).toLowerCase() ===
-        bairroNormalizado
+        normalizeString(feature.properties.nome).toLowerCase() ===
+        nomeNormalizado
       );
     });
+  }
 
-    if (!feature) {
-      clearResultado(elements.resultado);
-      appendMensagem(
-        elements.resultado,
-        "p",
-        "Bairro inválido. Escolha um bairro listado nas sugestões."
-      );
-      return;
-    }
-
-    state.tentativas += 1;
-    updateTentativas(elements.tentativasCount, state.tentativas);
-
-    const centroid1 = turf.centroid(bairroPrinc).geometry.coordinates;
-    const centroid2 = turf.centroid(feature).geometry.coordinates;
-    const distance = turf.distance(centroid1, centroid2, {
+  function registrarPalpite(feature) {
+    const centroideCorreto = turf.centroid(bairroPrinc).geometry.coordinates;
+    const centroidePalpite = turf.centroid(feature).geometry.coordinates;
+    const distance = turf.distance(centroideCorreto, centroidePalpite, {
       units: "kilometers",
     });
-    const direcao = obterDirecao(centroid2, centroid1);
-    const faixaProximidade = classificarProximidade(distance);
-
-    state.bairrosDigitados.push({
+    const palpite = {
       nome: feature.properties.nome,
       distancia: distance,
-      direcao,
-      faixaProximidade,
+      direcao: obterDirecao(centroidePalpite, centroideCorreto),
+      faixaProximidade: classificarProximidade(distance),
       feature,
-    });
+    };
+
+    state.tentativas += 1;
+    state.palpitesEmOrdem.push(palpite.nome);
+    state.bairrosDigitados.push(palpite);
     state.bairrosDigitados.sort((a, b) => a.distancia - b.distancia);
+    updateTentativas(elements.tentativasCount, state.tentativas);
     updateMelhorPalpite(elements.melhorPalpite, state.bairrosDigitados);
-    updateDicaProximidade(elements.dicaProximidade, state.bairrosDigitados);
+    updateDicaProximidade(elements.dicaProximidade, palpite);
 
     if (feature === bairroPrinc) {
       const layer = addFeatureLayer(map, feature, {
@@ -158,17 +148,9 @@ export function initGame() {
       });
 
       map.fitBounds(layer.getBounds(), { padding: [50, 50] });
-
-      setTimeout(function () {
-        showCelebration(
-          elements.celebration,
-          elements.bairroAcertado,
-          feature.properties.nome
-        );
-      }, 500);
-
       state.acertou = true;
-      state.bairrocerto = textoDigitado;
+      state.bairrocerto = palpite.nome;
+      bloquearPalpites(elements);
     } else {
       const fillColor = calcularCor(distance);
       addFeatureLayer(map, feature, {
@@ -180,7 +162,51 @@ export function initGame() {
     }
 
     renderResultados(elements.resultado, state);
+  }
+
+  function processarTentativa() {
+    const textoDigitado = elements.input.value.trim();
+
+    if (!textoDigitado || state.acertou) {
+      return;
+    }
+
+    autocomplete.close();
+    const feature = encontrarBairro(textoDigitado);
+
+    if (!feature) {
+      clearResultado(elements.resultado);
+      appendMensagem(
+        elements.resultado,
+        "p",
+        "Bairro inválido. Escolha um bairro listado nas sugestões."
+      );
+      return;
+    }
+
+    registrarPalpite(feature);
+    salvarPalpites(diaDaPartida, state.palpitesEmOrdem);
     elements.input.value = "";
+
+    if (state.acertou) {
+      setTimeout(function () {
+        showCelebration(
+          elements.celebration,
+          elements.bairroAcertado,
+          state.bairrocerto
+        );
+      }, 500);
+    }
+  }
+
+  function restaurarPartida() {
+    for (const nome of carregarPalpites(diaDaPartida)) {
+      const feature = encontrarBairro(String(nome));
+
+      if (feature && !state.acertou) {
+        registrarPalpite(feature);
+      }
+    }
   }
 
   elements.button.addEventListener("click", processarTentativa);
@@ -190,4 +216,5 @@ export function initGame() {
     }
   });
   elements.compartilharBtn.addEventListener("click", compartilharProgresso);
+  restaurarPartida();
 }

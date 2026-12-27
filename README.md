@@ -8,8 +8,11 @@ Jogo diário em que você tenta descobrir qual é o bairro do dia na cidade do R
 - JavaScript
 - Leaflet
 - Turf.js
+- Awesomplete
 
 ## Como rodar
+
+Requer Node 22.12 ou mais novo.
 
 ```bash
 npm install
@@ -22,7 +25,7 @@ npm run dev
 - Digite o nome de um bairro no campo de busca.
 - Clique em `Enviar` para registrar o palpite.
 - O jogo mostra a distância e a direção aproximada entre o bairro escolhido e o bairro correto.
-- Use o botão `Mostrar Regiões` para visualizar as regiões da cidade e o botão `Dica (legado)` se quiser uma ajuda extra.
+- Use o botão `Mostrar Regiões` para visualizar as regiões da cidade.
 
 ## Recursos
 
@@ -37,10 +40,9 @@ npm run dev
 
 ## Notas de compatibilidade
 
-- `Dica (legado)` continua disponível nesta versão, mas está em processo de descontinuação.
 - O botão `Desistir` foi removido para manter a experiência centrada em tentativa e descoberta.
 
 ## Segurança
 
 - A aplicação usa uma Content Security Policy para restringir origens permitidas de scripts, estilos e outros recursos.
-- Recursos externos carregados por CDN usam políticas mais restritivas de `referrer` e `crossorigin`.
+- As bibliotecas são empacotadas com o site, sem carregamento por CDN.

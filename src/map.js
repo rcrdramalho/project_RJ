@@ -1,6 +1,18 @@
 import leaflet from "leaflet";
 import * as turf from "@turf/turf";
 
+const CORES_REGIOES = [
+  "#d62728",
+  "#1f77b4",
+  "#2ca02c",
+  "#9467bd",
+  "#ff7f0e",
+  "#17817f",
+  "#8c564b",
+  "#e377c2",
+  "#5c6b00",
+];
+
 export function createGameMap(bairroPrinc) {
   const hiddenLayer = leaflet.geoJSON(bairroPrinc, {
     style: function () {
@@ -58,10 +70,10 @@ export function addRegioesControl(map, regioesData) {
 
       container.onclick = function () {
         if (!modoFacilAtivo) {
-          regioesData.features.forEach(function (regiao) {
+          regioesData.features.forEach(function (regiao, indice) {
             const contorno = leaflet.geoJSON(regiao, {
-              style: function (feature) {
-                return { color: feature.properties.color };
+              style: function () {
+                return { color: CORES_REGIOES[indice % CORES_REGIOES.length] };
               },
               onEachFeature: function (feature, layer) {
                 layer.bindPopup(feature.properties.subprefeitura);
