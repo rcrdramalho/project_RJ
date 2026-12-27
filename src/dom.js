@@ -1,3 +1,5 @@
+import Awesomplete from "awesomplete";
+
 export function getElements() {
   return {
     input: document.getElementById("bairro-input"),

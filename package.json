@@ -9,10 +9,14 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "vite": "^5.1.6"
+    "vite": "^8.4.6"
   },
   "dependencies": {
-    "@turf/turf": "^6.5.0",
+    "@turf/turf": "^7.5.1",
+    "awesomplete": "^1.1.7",
     "leaflet": "^1.9.4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

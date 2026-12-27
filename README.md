@@ -8,8 +8,11 @@ Jogo diário em que você tenta descobrir qual é o bairro do dia na cidade do R
 - JavaScript
 - Leaflet
 - Turf.js
+- Awesomplete
 
 ## Como rodar
+
+Requer Node 22.12 ou mais novo.
 
 ```bash
 npm install
@@ -43,4 +46,4 @@ npm run dev
 ## Segurança
 
 - A aplicação usa uma Content Security Policy para restringir origens permitidas de scripts, estilos e outros recursos.
-- Recursos externos carregados por CDN usam políticas mais restritivas de `referrer` e `crossorigin`.
+- As bibliotecas são empacotadas com o site, sem carregamento por CDN.

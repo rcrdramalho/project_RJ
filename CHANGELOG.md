@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Project documentation in `docs/` and `CLAUDE.md`.
+- `netlify.toml` and `.nvmrc` pinning Node 22.
+
+### Changed
+
+- Upgraded Vite to 8 and Turf.js to 7.
+- Leaflet styles and Awesomplete are now bundled from npm instead of loaded from a CDN.
+- Tightened the Content Security Policy to same-origin scripts, styles and fonts.
+
 ## [2.1.0] 2026-04-06
 
 ### Removed
