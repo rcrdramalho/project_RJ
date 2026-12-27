@@ -36,7 +36,8 @@ export function montarResumoCompartilhavel({
   tentativas,
   bairrosDigitados,
   acertou,
-  bairrocerto,
+  pulou,
+  bairro,
 }) {
   const linhas = ["BairroGuessr", `Tentativas: ${tentativas}`];
 
@@ -50,8 +51,18 @@ export function montarResumoCompartilhavel({
   }
 
   if (acertou) {
-    linhas.push(`Resultado: acertei ${bairrocerto}`);
+    linhas.push(`Resultado: acertei ${bairro.properties.nome}`);
+  } else if (pulou) {
+    linhas.push("Resultado: pulei o bairro do dia");
   }
 
   return linhas.join("\n");
+}
+
+export function montarResumoInfinito(descobertos) {
+  return [
+    "BairroGuessr",
+    "Modo infinito",
+    `Bairros descobertos: ${descobertos}`,
+  ].join("\n");
 }

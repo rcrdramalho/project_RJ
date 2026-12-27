@@ -12,19 +12,22 @@ Antes de implementar um item, atualizar [regras-de-negocio.md](regras-de-negocio
 - [ ] Testes de sorteio, distância e direção
 
 ## 2. Motivo para voltar
-- [ ] Limite de 6 palpites, revelando a resposta no fim
+- [x] Dica após 4 palpites e pular após mais de 5 (RN-38 a RN-40)
+- [x] Modo infinito após terminar o bairro do dia (RN-29 a RN-37)
 - [ ] Sequência de dias, taxa de acerto e distribuição de tentativas
 - [ ] Compartilhamento com emojis, sem revelar a resposta
 - [ ] Contagem regressiva para o próximo bairro
+- [x] Instalar como app na tela inicial (RN-41 a RN-44)
 
 ## 3. Carregamento e conteúdo
-- [ ] Coordenadas com 5 casas decimais (mapas de 2,26 MB para 0,68 MB comprimidos, em teste)
-- [ ] Modo treino
+- [x] Mapas leves (JavaScript de 2,3 MB para 264 KB comprimidos)
 - [ ] Curiosidade de cada bairro ao terminar
+
+## Decisões tomadas
+- Palpites sem limite, no jogo diário e no infinito (27/12/2026).
 
 ## Decisões em aberto
 - Manter a silhueta no modo normal e criar um modo difícil sem ela?
-- O limite será mesmo de 6 palpites?
 
 ## Fora do escopo por enquanto
 Contas, ranking e backend.

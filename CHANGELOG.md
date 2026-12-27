@@ -11,6 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Project documentation in `docs/` and `CLAUDE.md`.
 - `netlify.toml` and `.nvmrc` pinning Node 22.
 - The game of the day is saved in the browser and restored on reload.
+- Hint with the initials of the neighborhood after 4 guesses.
+- Option to skip the neighborhood of the day from the 6th guess on.
+- Infinite mode with random neighborhoods, unlocked when the game of the day ends.
+- The game can be installed on the home screen, with an install button or step-by-step instructions depending on the browser.
+- Invitation to install the game after guessing the neighborhood of the day.
+- New icon based on Rio street signs.
+- Returning to an open game on another day now loads the new neighborhood.
 
 ### Changed
 
@@ -19,6 +26,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tightened the Content Security Policy to same-origin scripts, styles and fonts.
 - The daily neighborhood now follows a fixed shuffled order, using all 164 before repeating.
 - Guess colors now go from green (near) to yellow to red (25 km or more).
+- New visual design inspired by Rio street signs, the Copacabana sidewalk and Sugarloaf Mountain, with a side-by-side layout on desktop.
+- The map now frames the silhouette and the latest guess, and each guess shows an arrow pointing to the answer.
+- Simpler first screen for newcomers, with three short tips and a one-line explanation after the first guess.
+- On touch screens, submitting a guess closes the keyboard and scrolls back to the map.
+- Simplified the bundled maps, cutting the JavaScript download from 2.3 MB to 264 KB with the same distances and directions.
 
 ### Fixed
 

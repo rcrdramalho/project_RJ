@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mapas": "node scripts/gerar-mapas.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.6"
   },
   "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
     "@turf/turf": "^7.5.1",
     "awesomplete": "^1.1.7",
     "leaflet": "^1.9.4"

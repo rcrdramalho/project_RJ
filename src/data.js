@@ -1,5 +1,5 @@
-import bairros from "../bairros.json";
-import regioes from "../regioes.json";
+import bairros from "./dados/bairros.json";
+import regioes from "./dados/regioes.json";
 
 export const bairrosData = { ...bairros };
 export const regioesData = { ...regioes };
@@ -10,7 +10,7 @@ export const nomesBairros = bairrosData.features
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
 
-// Ordem fixa: mudar a semente ou a ordem de bairros.json muda o bairro de todos os dias.
+// Ordem fixa: mudar a semente ou a ordem dos bairros muda o bairro de todos os dias.
 const SEMENTE = 2026;
 const ordemDosBairros = embaralhar(bairrosData.features.length, SEMENTE);
 
@@ -42,6 +42,11 @@ function getNumeroDoDia(date) {
 
 export function getChaveDoDia(date = new Date()) {
   return new Date(getNumeroDoDia(date) * MS_POR_DIA).toISOString().slice(0, 10);
+}
+
+export function getBairroAleatorio() {
+  const { features } = bairrosData;
+  return features[Math.floor(Math.random() * features.length)];
 }
 
 export function getBairroDoDia(date = new Date()) {

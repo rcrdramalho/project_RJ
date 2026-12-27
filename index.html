@@ -1,68 +1,192 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
-    <link rel="icon" type="image/png" href="icon.png">
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icones/icone.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icones/icone-192.png" />
+    <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="apple-mobile-web-app-title" content="BairroGuessr" />
+    <meta name="theme-color" content="#0a9fe3" />
+    <meta name="description" content="Descubra o bairro do dia na cidade do Rio de Janeiro." />
     <title>BairroGuessr</title>
   </head>
   <body>
-    <div id="head">
-      <div id="head-painel">
-        <div id="title">
-          <img src="icon.png" alt="Logo do BairroGuessr" /> 
-          <h1>BairroGuessr</h1>
-        </div>
-        <button id="ajuda-btn">Como jogar</button>
+    <svg class="icones" aria-hidden="true">
+      <symbol id="i-seta" viewBox="0 0 24 24"><path d="M12 2.5 19.5 20 12 16.2 4.5 20Z" fill="currentColor" /></symbol>
+      <symbol id="i-alvo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.5" /><circle cx="12" cy="12" r="3.5" fill="currentColor" /></symbol>
+      <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></symbol>
+      <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 8.5h10.5V21H9ZM15 8.5V3H4.500v12.500H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" /></symbol>
+    </svg>
+
+    <header class="topo">
+      <svg class="paisagem" viewBox="0 0 2400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle class="sol" cx="1650" cy="72" r="30" />
+        <g class="nuvens">
+          <path d="M1130 60a13 13 0 0 1 24-9 17 17 0 0 1 32 3 11 11 0 0 1 4 21h-56a9 9 0 0 1-4-15Z" />
+          <path d="M1830 58a12 12 0 0 1 22-8 16 16 0 0 1 30 3 10 10 0 0 1 4 19h-52a8 8 0 0 1-4-14Z" />
+          <path d="M600 52a12 12 0 0 1 22-8 16 16 0 0 1 30 3 10 10 0 0 1 4 19h-52a8 8 0 0 1-4-14Z" />
+        </g>
+        <path class="serra" d="M0 130C150 90 260 110 380 120S640 70 760 105C840 125 900 110 940 84 965 62 985 46 1002 38 1020 46 1040 78 1075 100 1130 128 1180 118 1240 128S1500 110 1640 122 1900 84 2040 104 2300 96 2400 120V170H0Z" />
+        <path class="cristo" d="M1000 18h4v22h-4ZM990 21h24v3.500h-24ZM1002 11a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z" />
+        <path class="morro" d="M0 170C120 128 240 140 360 150S560 166 640 170ZM1780 170C1880 130 2000 138 2120 128S2320 140 2400 132V170ZM1175 170C1192 122 1225 106 1262 106 1302 106 1320 130 1334 170ZM1328 170C1338 110 1352 54 1392 42 1434 36 1458 86 1474 122 1482 142 1502 156 1530 170Z" />
+        <path class="pedra" d="M1392 42C1434 36 1458 86 1474 122 1482 142 1502 156 1530 170H1448C1440 128 1424 70 1392 42Z" />
+        <path class="cabo" d="M1262 106Q1332 84 1392 42" />
+        <g class="bondinho"><path d="M0 0v5" /><rect x="-9" y="5" width="18" height="10" rx="4" /></g>
+        <path class="mar" d="M0 164H2400V200H0Z" />
+        <path class="ondas" d="M430 180h60M700 190h44M960 178h52M1120 191h70M1290 180h48M1480 190h60M1660 179h44M1870 189h64" />
+        <path class="vela" d="M1604 170V146L1622 168ZM1600 171h26l-5 6h-16Z" />
+      </svg>
+      <div class="topo-conteudo">
+        <h1 class="placa placa-logo">BairroGuessr<small>Rio de Janeiro</small></h1>
+        <button id="ajuda-btn" class="botao-claro" type="button" aria-label="Como jogar">
+          <span class="texto-longo">Como jogar</span>
+          <span class="texto-curto">?</span>
+        </button>
       </div>
-    </div>
-    <div id="app">
-      <h2>Qual o bairro de hoje?</h2>
-      <p id="status-jogo">Tentativas: <span id="tentativas-count">0</span></p>
-      <p id="melhor-palpite">Melhor palpite: nenhum ainda</p>
-      <p id="dica-proximidade">Proximidade da última tentativa: aguardando palpite</p>
-      <button id="compartilhar-btn" type="button">Compartilhar progresso</button>
-      <div id="mapa">
+    </header>
+    <div class="calcadao" aria-hidden="true"></div>
+
+    <main id="jogo" class="jogo inicio">
+      <div id="faixa-infinito" class="faixa-infinito" hidden>
+        <p><strong>Modo infinito</strong> <span id="descobertos" aria-live="polite"></span></p>
+        <button id="voltar-btn" class="botao-discreto" type="button">Voltar ao bairro do dia</button>
+      </div>
+
+      <section class="area-mapa" aria-label="Mapa">
+        <h2>Que bairro do Rio é este?</h2>
         <div id="mapid"></div>
-      </div>
-      <div id="painel-jogo">
-        <div id="painel-enviar">
+        <div class="legenda" aria-hidden="true">
+          <span>longe</span>
+          <span class="legenda-cores"></span>
+          <span>perto</span>
+        </div>
+      </section>
+
+      <section class="painel" aria-label="Palpites">
+        <div class="palpite">
+          <svg class="icone" aria-hidden="true"><use href="#i-lupa" /></svg>
           <input
             type="text"
             id="bairro-input"
+            aria-label="Nome do bairro"
             placeholder="Digite um bairro"
-            autocomplete="on"
+            autocomplete="off"
             maxlength="60"
           />
-          <button id="enviar-btn">Enviar</button>
+          <button id="enviar-btn" type="button" disabled>Enviar</button>
         </div>
-        <div id="resultado"></div>
+
+        <p id="dica" class="dica" aria-live="polite" hidden></p>
+
+        <dl class="placar">
+          <div>
+            <dt>Tentativas</dt>
+            <dd id="tentativas-count">0</dd>
+          </div>
+          <div>
+            <dt>Melhor palpite</dt>
+            <dd id="melhor-palpite">nenhum ainda</dd>
+          </div>
+          <div>
+            <dt>Última tentativa</dt>
+            <dd id="dica-proximidade">aguardando</dd>
+          </div>
+        </dl>
+
+        <p id="dica-letras" class="dica-letras" aria-live="polite" hidden></p>
+
+        <div class="ajudas">
+          <button id="dica-btn" class="botao-discreto" type="button" hidden>Dica</button>
+          <button id="pular-btn" class="botao-discreto" type="button" hidden>Pular</button>
+        </div>
+
+        <div id="resultado" aria-live="polite"></div>
+
+        <button id="jogar-btn" class="botao-principal" type="button" hidden>Jogar mais</button>
+        <button id="instalar-btn" class="botao-discreto instalar-btn" type="button">Adicionar à tela inicial</button>
+
+        <ul class="passos passos-inicio" aria-label="Como jogar">
+          <li>
+            <svg class="icone" aria-hidden="true"><use href="#i-lupa" /></svg>
+            <span>Chute qualquer bairro para começar.</span>
+          </li>
+          <li>
+            <span class="amostra-cores" aria-hidden="true"></span>
+            <span>Verde está perto, vermelho está longe.</span>
+          </li>
+          <li>
+            <svg class="icone" aria-hidden="true"><use href="#i-seta" /></svg>
+            <span>Siga a seta até descobrir o bairro do dia.</span>
+          </li>
+        </ul>
+
+        <button id="compartilhar-btn" class="botao-claro" type="button">
+          <svg class="icone" aria-hidden="true"><use href="#i-copiar" /></svg>
+          <span id="compartilhar-texto">Compartilhar progresso</span>
+        </button>
+      </section>
+    </main>
+
+    <div id="celebration" class="celebracao" role="status">
+      <div id="confete" aria-hidden="true"></div>
+      <div class="placa placa-grande">
+        <small id="celebracao-texto">Parabéns! O bairro de hoje é</small>
+        <span id="bairro-acertado"></span>
       </div>
     </div>
-    <div id="celebration" class="celebration-overlay">
-      <div class="celebration-message">
-      <h2>Parabéns</h2>
-      <p>O bairro de hoje é: <span id="bairro-acertado"></span></p>
-      </div>
-    </div>
+
+    <dialog id="ajuda" aria-labelledby="ajuda-titulo">
+      <h2 id="ajuda-titulo">Como jogar</h2>
+      <p>A silhueta no mapa é o bairro do dia. Descubra qual é.</p>
+      <ul class="passos">
+        <li>
+          <svg class="icone" aria-hidden="true"><use href="#i-lupa" /></svg>
+          <span>Digite um bairro do Rio e envie. Pode errar à vontade.</span>
+        </li>
+        <li>
+          <span class="amostra-cores" aria-hidden="true"></span>
+          <span>No mapa, verde está perto e vermelho está longe.</span>
+        </li>
+        <li>
+          <svg class="icone" aria-hidden="true"><use href="#i-seta" /></svg>
+          <span>A seta mostra para que lado fica o bairro certo.</span>
+        </li>
+      </ul>
+      <p>Está difícil? <strong>Mostrar Regiões</strong> ajuda desde o início. <strong>Dica</strong> aparece depois de 4 palpites, e <strong>Pular</strong>, a partir do 6º.</p>
+      <p>Todo dia tem um bairro novo. Quer continuar? <strong>Jogar mais</strong> sorteia outros, sem fim.</p>
+      <button id="fechar-btn" class="botao-principal" type="button">Entendi</button>
+      <button id="ajuda-instalar" class="botao-discreto instalar-btn" type="button" hidden>Adicionar à tela inicial</button>
+    </dialog>
+
+    <dialog id="confirmar-pular" aria-labelledby="pular-titulo">
+      <h2 id="pular-titulo">Pular o bairro do dia?</h2>
+      <p>Você vai ver a resposta e não poderá mais tentar hoje.</p>
+      <button id="cancelar-pular-btn" class="botao-principal" type="button">Continuar tentando</button>
+      <button id="confirmar-pular-btn" class="botao-discreto" type="button">Pular e ver a resposta</button>
+    </dialog>
+
+    <dialog id="convite" class="convite" aria-labelledby="convite-titulo">
+      <img src="/icones/icone.svg" alt="" width="84" height="84" />
+      <h2 id="convite-titulo">Amanhã tem outro bairro</h2>
+      <p>Deixe o BairroGuessr na tela inicial e jogue todo dia com um toque.</p>
+      <button class="botao-principal instalar-btn" type="button">Adicionar à tela inicial</button>
+      <button id="fechar-convite-btn" class="botao-discreto" type="button">Agora não</button>
+    </dialog>
+
+    <dialog id="instalar" aria-labelledby="instalar-titulo">
+      <h2 id="instalar-titulo">Adicionar à tela inicial</h2>
+      <p id="instalar-texto"></p>
+      <ol id="instalar-passos" class="passos-numerados"></ol>
+      <button id="fechar-instalar-btn" class="botao-principal" type="button">Entendi</button>
+    </dialog>
+
     <script type="module" src="/main.js"></script>
   </body>
-  <div id="overlay" class="hidden">
-    <div id="modal">
-      <h2>Como Jogar</h2>
-      <p>O objetivo do jogo é adivinhar o bairro do dia.</p>
-      <p>Para começar, digite o nome de um bairro. O mapa mostrará a distância entre o bairro escolhido e o bairro correto.</p>
-      <p>Com base nessa dica, tente outro bairro que você acha estar mais próximo. Acompanhe a distância novamente.</p>
-      <p>Continue chutando até acertar!</p>
-      <p>O botão <strong>Mostrar Regiões</strong> exibe o mapa da cidade do Rio de Janeiro (lembrando que os bairros possíveis são apenas da cidade do Rio).</p>
-      <p>Adicione este site à tela inicial do seu celular para voltar outros dias. Essa opção deve estar disponível no menu do seu navegador.</p>
-      <button id="fechar-btn">Entendi</button>
-
-    </div>
-  </div>
 </html>
