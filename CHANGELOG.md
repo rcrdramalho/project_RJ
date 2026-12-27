@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Infinite mode with random neighborhoods, unlocked when the game of the day ends.
 - The game can be installed on the home screen, with an install button or step-by-step instructions depending on the browser.
 - Invitation to install the game after guessing the neighborhood of the day.
-- New icon based on Rio street signs.
+- New icon with a map pin on the Copacabana sidewalk.
 - Returning to an open game on another day now loads the new neighborhood.
 
 ### Changed

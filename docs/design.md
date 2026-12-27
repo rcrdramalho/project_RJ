@@ -41,7 +41,7 @@ Muita gente vem de um link no Instagram, sem conhecer o jogo e em uma janela bai
 - Em tela de toque, enviar um palpite fecha o teclado e volta ao mapa.
 
 ## Ícone do app
-Placa de rua azul com um "?" no lugar do nome e o ponto na cor do sol. O desenho está em `public/icones/icone.svg`. O `apple-touch-icon.png` ocupa o quadrado todo, porque o iPhone arredonda os cantos, e o `icone-mascara-512.png` não tem borda, porque o Android pode recortá-lo em círculo.
+Pino de mapa amarelo sobre o calçadão, em fundo azul de placa: descobrir um lugar, no Rio. O desenho está em `public/icones/icone.svg`; os PNGs saem dele. O `apple-touch-icon.png` e o `icone-mascara-512.png` ocupam o quadrado todo, porque o iPhone arredonda os cantos e o Android pode recortar em círculo. Por isso, o pino precisa caber no círculo central de 80%.
 
 ## Fim da partida e modo infinito
 - Ao terminar, o resultado e o botão de continuar sobem para logo abaixo do mapa (classe `terminou` em `#jogo`), para caberem na tela do celular.

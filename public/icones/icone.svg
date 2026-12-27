@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="92" fill="#0a3fb8"/>
-  <rect x="34" y="34" width="444" height="444" rx="62" fill="none" stroke="#fff" stroke-width="16"/>
-  <path d="M172 204C172 146 208 116 257 116C307 116 342 147 342 193C342 254 257 252 257 316" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="257" cy="398" r="35" fill="#ffc400"/>
+  <clipPath id="cantos"><rect width="512" height="512" rx="104"/></clipPath>
+  <g clip-path="url(#cantos)">
+    <rect width="512" height="512" fill="#0a3fb8"/>
+    <path d="M-64 372q64 -44 128 0t128 0t128 0t128 0t128 0V560H-64Z" fill="#fff"/>
+    <path d="M-64 402q64 -44 128 0t128 0t128 0t128 0t128 0V560H-64Z" fill="#101820"/>
+    <path d="M-64 434q64 -44 128 0t128 0t128 0t128 0t128 0V560H-64Z" fill="#fff"/>
+    <path d="M-64 464q64 -44 128 0t128 0t128 0t128 0t128 0V560H-64Z" fill="#101820"/>
+    <path d="M256 424C206 340 140 290 140 204A116 116 0 0 1 372 204C372 290 306 340 256 424Z" fill="#ffc400" stroke="#101820" stroke-width="14" stroke-linejoin="round"/>
+    <circle cx="256" cy="202" r="48" fill="#0a3fb8" stroke="#101820" stroke-width="14"/>
+  </g>
 </svg>
