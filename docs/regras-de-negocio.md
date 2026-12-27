@@ -14,7 +14,7 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
 
 ## Bairro do dia
 - **RN-01:** existe um bairro correto por data, igual para todos que jogam na mesma data.
-- **RN-02:** participam os 164 bairros da cidade do Rio de Janeiro em `bairros.json`.
+- **RN-02:** participam os 164 bairros da cidade do Rio de Janeiro em `src/dados/bairros.json`.
 - **RN-03:** os bairros seguem uma ordem embaralhada fixa, um por dia. Todos os 164 saem antes de qualquer um repetir, e a ordem recomeça a cada 164 dias.
 - **RN-04:** o dia vira à meia-noite do aparelho do jogador, não no horário do Rio. Uma página já aberta mantém o bairro até ser recarregada.
 

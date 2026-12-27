@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tightened the Content Security Policy to same-origin scripts, styles and fonts.
 - The daily neighborhood now follows a fixed shuffled order, using all 164 before repeating.
 - Guess colors now go from green (near) to yellow to red (25 km or more).
+- Simplified the bundled maps, cutting the JavaScript download from 2.3 MB to 264 KB with the same distances and directions.
 
 ### Fixed
 

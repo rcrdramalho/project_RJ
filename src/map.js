@@ -1,5 +1,4 @@
 import leaflet from "leaflet";
-import * as turf from "@turf/turf";
 
 const CORES_REGIOES = [
   "#d62728",
@@ -22,7 +21,7 @@ export function createGameMap(bairroPrinc) {
 
   const map = leaflet
     .map("mapid")
-    .setView(turf.centroid(bairroPrinc).geometry.coordinates.reverse(), 10);
+    .setView([...bairroPrinc.properties.centro].reverse(), 10);
 
   hiddenLayer.addTo(map);
 

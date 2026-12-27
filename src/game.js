@@ -1,4 +1,4 @@
-import * as turf from "@turf/turf";
+import { distance as calcularDistancia } from "@turf/turf";
 import {
   bairrosData,
   regioesData,
@@ -112,9 +112,9 @@ export function initGame() {
   }
 
   function registrarPalpite(feature) {
-    const centroideCorreto = turf.centroid(bairroPrinc).geometry.coordinates;
-    const centroidePalpite = turf.centroid(feature).geometry.coordinates;
-    const distance = turf.distance(centroideCorreto, centroidePalpite, {
+    const centroideCorreto = bairroPrinc.properties.centro;
+    const centroidePalpite = feature.properties.centro;
+    const distance = calcularDistancia(centroideCorreto, centroidePalpite, {
       units: "kilometers",
     });
     const palpite = {

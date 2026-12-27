@@ -18,7 +18,7 @@ Antes de implementar um item, atualizar [regras-de-negocio.md](regras-de-negocio
 - [ ] Contagem regressiva para o próximo bairro
 
 ## 3. Carregamento e conteúdo
-- [ ] Coordenadas com 5 casas decimais (mapas de 2,26 MB para 0,68 MB comprimidos, em teste)
+- [x] Mapas leves (JavaScript de 2,3 MB para 264 KB comprimidos)
 - [ ] Modo treino
 - [ ] Curiosidade de cada bairro ao terminar
 
