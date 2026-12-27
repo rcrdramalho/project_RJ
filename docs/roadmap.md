@@ -5,10 +5,10 @@ Proposta de 27/12/2026, ainda não aprovada item a item. A ordem importa: estat�
 Antes de implementar um item, atualizar [regras-de-negocio.md](regras-de-negocio.md).
 
 ## 1. Base confiável
-- [ ] Corrigir os itens de [problemas.md](problemas.md)
-- [ ] Sorteio por lista embaralhada, passando pelos 164 bairros antes de repetir
+- [x] Corrigir os itens de [problemas.md](problemas.md)
+- [x] Sorteio por lista embaralhada, passando pelos 164 bairros antes de repetir
 - [ ] Virada do dia no horário do Rio (`America/Sao_Paulo`)
-- [ ] Salvar a partida no navegador
+- [x] Salvar a partida no navegador
 - [ ] Testes de sorteio, distância e direção
 
 ## 2. Motivo para voltar

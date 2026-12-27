@@ -18,7 +18,7 @@ export function getElements() {
 }
 
 export function initAutocomplete(input, nomesBairros, normalizeString) {
-  new Awesomplete(input, {
+  return new Awesomplete(input, {
     list: nomesBairros,
     filter: function (text, typedInput) {
       return (
@@ -55,20 +55,24 @@ export function updateMelhorPalpite(melhorPalpite, bairrosDigitados) {
     `Melhor palpite: ${melhor.nome} (${melhor.distancia.toFixed(2)} km)`;
 }
 
-export function updateDicaProximidade(dicaProximidade, bairrosDigitados) {
-  if (bairrosDigitados.length === 0) {
+export function updateDicaProximidade(dicaProximidade, ultimoPalpite) {
+  if (!ultimoPalpite) {
     dicaProximidade.textContent =
       "Proximidade da última tentativa: aguardando palpite";
     return;
   }
 
-  const ultimoPalpite = bairrosDigitados[bairrosDigitados.length - 1];
   dicaProximidade.textContent =
     `Proximidade da última tentativa: ${ultimoPalpite.faixaProximidade}`;
 }
 
 export function setShareFeedback(compartilharBtn, texto) {
   compartilharBtn.textContent = texto;
+}
+
+export function bloquearPalpites({ input, button }) {
+  input.disabled = true;
+  button.disabled = true;
 }
 
 export function clearResultado(resultado) {

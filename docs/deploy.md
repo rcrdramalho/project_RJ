@@ -3,7 +3,7 @@
 ## Netlify
 Site: https://bairroguessr.netlify.app
 
-`netlify.toml` define o comando (`npm run build`), a pasta (`dist`) e o Node 22. Esses valores valem sobre os do painel.
+`netlify.toml` define o comando (`npm run build`), a pasta (`dist`) e o Node 22. Esses valores valem sobre os do painel. Ele também envia o cabeçalho `frame-ancestors 'none'`, que impede outros sites de embutir o jogo e não funciona em `<meta>`.
 
 Cada branch pode ter endereço próprio (`<branch>--bairroguessr.netlify.app`). O principal só muda com um deploy da branch de produção. Em 27/12/2026, `dpl` tinha a versão nova, enquanto `main` e o endereço principal serviam uma antiga.
 

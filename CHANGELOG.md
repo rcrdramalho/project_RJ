@@ -10,12 +10,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Project documentation in `docs/` and `CLAUDE.md`.
 - `netlify.toml` and `.nvmrc` pinning Node 22.
+- The game of the day is saved in the browser and restored on reload.
 
 ### Changed
 
 - Upgraded Vite to 8 and Turf.js to 7.
 - Leaflet styles and Awesomplete are now bundled from npm instead of loaded from a CDN.
 - Tightened the Content Security Policy to same-origin scripts, styles and fonts.
+- The daily neighborhood now follows a fixed shuffled order, using all 164 before repeating.
+- Guess colors now go from green (near) to yellow to red (25 km or more).
+
+### Fixed
+
+- Proximity hint now describes the latest guess instead of the farthest one.
+- Guesses are blocked after the correct answer.
+- Suggestion list closes after submitting with `Enter`.
+- Header no longer covers the title and attempt counter.
+- Each region now has its own color.
+- `frame-ancestors` is now sent as an HTTP header, and the page language is `pt-BR`.
 
 ## [2.1.0] 2026-04-06
 

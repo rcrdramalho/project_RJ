@@ -10,17 +10,17 @@ Fonte da verdade sobre como o jogo se comporta. **Toda mudança de comportamento
 
 Os códigos (RN-01...) são fixos: não renumerar nem reaproveitar. Regra nova recebe o próximo número livre.
 
-As regras abaixo descrevem o jogo **como ele funciona hoje**, inclusive onde isso parece errado. Esses casos levam a marca ⚠️ e estão em [problemas.md](problemas.md).
+As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não cumprir uma regra, marcá-la com ⚠️ e registrar em [problemas.md](problemas.md).
 
 ## Bairro do dia
 - **RN-01:** existe um bairro correto por data, igual para todos que jogam na mesma data.
 - **RN-02:** participam os 164 bairros da cidade do Rio de Janeiro em `bairros.json`.
-- **RN-03:** o bairro é calculado a partir de dia, mês e ano. ⚠️ Repete muito: só 41 bairros saem por ano.
+- **RN-03:** os bairros seguem uma ordem embaralhada fixa, um por dia. Todos os 164 saem antes de qualquer um repetir, e a ordem recomeça a cada 164 dias.
 - **RN-04:** o dia vira à meia-noite do aparelho do jogador, não no horário do Rio. Uma página já aberta mantém o bairro até ser recarregada.
 
 ## Início da partida
 - **RN-05:** a silhueta do bairro correto aparece em preto desde o início, sem nome e sem mapa de fundo.
-- **RN-06:** a partida existe só enquanto a página está aberta. ⚠️ Recarregar apaga tudo e permite jogar o mesmo dia de novo.
+- **RN-06:** a partida do dia fica salva no navegador. Recarregar traz de volta os palpites, as tentativas e o resultado; no dia seguinte começa uma partida nova. Se o navegador bloquear o armazenamento, o jogo funciona sem salvar.
 
 ## Palpites
 - **RN-07:** o palpite é enviado pelo botão `Enviar` ou pela tecla Enter. Campo vazio é ignorado.
@@ -42,26 +42,26 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**, inclusive onde iss
   | acima de 8 até 18 km | na região |
   | acima de 18 km | longe |
 
-- **RN-16:** a faixa exibida deveria ser a do último palpite. ⚠️ Hoje mostra a do palpite mais distante.
-- **RN-17:** o bairro palpitado é pintado no mapa conforme a distância. ⚠️ A escala confunde, pois o mais perto não é o mais verde:
+- **RN-16:** a faixa exibida é a do último palpite enviado.
+- **RN-17:** o bairro palpitado é pintado no mapa conforme a distância, em uma escala contínua:
 
   | Distância | Cor |
   |---|---|
-  | 0 a 15 km | de amarelo (perto) a verde (15 km) |
-  | acima de 15 até 25 km | amarelo |
-  | acima de 25 km | vermelho |
+  | perto de 0 km | verde |
+  | 12,5 km | amarelo |
+  | 25 km ou mais | vermelho |
 
 - **RN-18:** os palpites são listados do mais próximo ao mais distante, e o mais próximo é o "Melhor palpite".
 
 ## Ajudas
-- **RN-19:** "Mostrar Regiões" exibe ou oculta as 9 regiões da cidade. O uso é livre e não tem custo. ⚠️ As regiões aparecem todas da mesma cor.
+- **RN-19:** "Mostrar Regiões" exibe ou oculta as 9 regiões da cidade. O uso é livre e não tem custo. Cada região tem uma cor própria, e clicar nela mostra o nome.
 - **RN-20:** o campo sugere bairros que contenham o texto digitado, sem diferenciar acentos nem maiúsculas.
 - **RN-21:** clicar em um bairro já palpitado mostra o nome dele.
 
 ## Fim da partida
 - **RN-22:** a partida é vencida quando o palpite é o bairro correto.
 - **RN-23:** na vitória, o bairro fica verde, o mapa se aproxima dele, a mensagem "Parabéns" aparece por 4 segundos e a lista de palpites dá lugar ao resultado.
-- **RN-24:** depois da vitória ainda é possível enviar palpites. ⚠️ Eles contam tentativas, mas o resultado continua como acerto.
+- **RN-24:** depois da vitória, o campo e o botão `Enviar` ficam bloqueados até o dia seguinte.
 
 ## Compartilhamento
 - **RN-25:** "Compartilhar progresso" pode ser usado a qualquer momento e copia um texto com o nome do jogo, o número de tentativas e o melhor palpite com a distância.
