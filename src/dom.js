@@ -88,6 +88,8 @@ export function getElements() {
     jogarBtn: document.getElementById("jogar-btn"),
     instalarBtns: document.querySelectorAll(".instalar-btn"),
     ajudaInstalar: document.getElementById("ajuda-instalar"),
+    convite: document.getElementById("convite"),
+    fecharConviteBtn: document.getElementById("fechar-convite-btn"),
     instalar: document.getElementById("instalar"),
     instalarTexto: document.getElementById("instalar-texto"),
     instalarPassos: document.getElementById("instalar-passos"),
@@ -340,7 +342,7 @@ function criarItemPalpite(palpite, novo) {
 
 let fimDaCelebracao;
 
-export function showCelebration(elements, { bairro, infinito }) {
+export function showCelebration(elements, { bairro, infinito }, aoTerminar) {
   const { celebration, celebracaoTexto, confete, bairroAcertado } = elements;
 
   celebracaoTexto.textContent = infinito
@@ -350,7 +352,10 @@ export function showCelebration(elements, { bairro, infinito }) {
   confete.replaceChildren(...Array.from({ length: 60 }, criarConfete));
   celebration.classList.add("celebration-active");
   clearTimeout(fimDaCelebracao);
-  fimDaCelebracao = setTimeout(() => hideCelebration(elements), 4000);
+  fimDaCelebracao = setTimeout(function () {
+    hideCelebration(elements);
+    aoTerminar();
+  }, 4000);
 }
 
 export function hideCelebration({ celebration, confete }) {

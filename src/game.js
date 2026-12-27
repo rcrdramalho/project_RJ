@@ -7,7 +7,7 @@ import {
   getBairroAleatorio,
   getChaveDoDia,
 } from "./data";
-import { initInstalacao } from "./instalar";
+import { convidarParaInstalar, initInstalacao } from "./instalar";
 import { carregarPartida, salvarPartida } from "./storage";
 import {
   normalizeString,
@@ -105,6 +105,7 @@ export function initGame() {
   bindDialog(elements.ajuda, elements.ajudaBtn, elements.fecharBtn);
   bindDialog(elements.confirmarPular, null, elements.cancelarPularBtn);
   bindDialog(elements.instalar, null, elements.fecharInstalarBtn);
+  bindDialog(elements.convite, null, elements.fecharConviteBtn);
   initInstalacao(elements);
   addRegioesControl(map, regioesData);
   configureMapBounds(map, bairrosData);
@@ -174,6 +175,7 @@ export function initGame() {
     ) {
       // Uma confirmação aberta ontem não pode pular o bairro de hoje.
       elements.confirmarPular.close();
+      elements.convite.close();
       carregarDia();
     }
   }
@@ -346,7 +348,11 @@ export function initGame() {
 
       setTimeout(function () {
         if (state === rodada) {
-          showCelebration(elements, rodada);
+          showCelebration(elements, rodada, function () {
+            if (!rodada.infinito) {
+              convidarParaInstalar(elements);
+            }
+          });
         }
       }, 500);
     }

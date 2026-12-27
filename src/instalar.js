@@ -28,8 +28,18 @@ function detectarNavegador() {
   return ios ? "ios" : "outro";
 }
 
+// Não abre por cima de outra janela nem para quem já instalou.
+export function convidarParaInstalar({ jogo, convite }) {
+  if (
+    jogo.classList.contains("instalavel") &&
+    !document.querySelector("dialog[open]")
+  ) {
+    convite.showModal();
+  }
+}
+
 export function initInstalacao(elements) {
-  const { jogo, ajuda, instalarBtns } = elements;
+  const { jogo, ajuda, convite: modalConvite, instalarBtns } = elements;
   let convite = null;
 
   if (abertoComoApp()) {
@@ -55,6 +65,8 @@ export function initInstalacao(elements) {
     const conviteAtual = convite;
     // O navegador só aceita usar cada convite uma vez.
     convite = null;
+    ajuda.close();
+    modalConvite.close();
 
     try {
       if (conviteAtual) {
@@ -65,7 +77,6 @@ export function initInstalacao(elements) {
       // Convite recusado pelo navegador: segue para o passo a passo.
     }
 
-    ajuda.close();
     mostrarPassosInstalacao(elements, detectarNavegador());
   }
 

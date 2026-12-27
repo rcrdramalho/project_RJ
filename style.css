@@ -740,6 +740,15 @@ dialog p + p {
   background: var(--escala);
 }
 
+.convite {
+  text-align: center;
+}
+
+.convite img {
+  display: block;
+  margin: 0 auto 14px;
+}
+
 .passos-numerados {
   display: grid;
   gap: 10px;

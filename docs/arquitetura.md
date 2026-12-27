@@ -9,7 +9,7 @@
 | `src/data.js` | Carrega os GeoJSON e sorteia o bairro (`getBairroDoDia` e `getBairroAleatorio`) |
 | `src/storage.js` | Salva e carrega a partida do dia no `localStorage` |
 | `src/map.js` | Mapa Leaflet, camadas, botão de regiões e limites de zoom |
-| `src/instalar.js` | Botão "Adicionar à tela inicial": convite do navegador ou passo a passo |
+| `src/instalar.js` | Instalação na tela inicial: convite após o acerto do dia, confirmação do navegador ou passo a passo |
 | `src/dom.js` | Elementos da página, textos, autocomplete, ajuda e celebração |
 | `src/utils.js` | Remoção de acentos, direção, popup e resumo para compartilhar |
 

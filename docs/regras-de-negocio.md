@@ -87,7 +87,7 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
 
 ## Instalar como app
 - **RN-41:** o jogo pode ser instalado na tela inicial. Aberto por lá, aparece em tela cheia, sem a barra do navegador, com ícone e nome próprios. Continua precisando de internet.
-- **RN-42:** o botão "Adicionar à tela inicial" aparece junto do resultado do bairro do dia, abaixo de "Jogar mais", e fica sempre na ajuda. Nunca aparece antes do fim da partida nem abre sozinho.
+- **RN-42:** o botão "Adicionar à tela inicial" aparece junto do resultado do bairro do dia, abaixo de "Jogar mais", e fica sempre na ajuda. Na tela do jogo, nunca aparece antes do fim da partida.
 - **RN-43:** o que o botão faz depende do navegador:
 
   | Onde a pessoa está | O que acontece |
@@ -98,3 +98,4 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
   | Outros navegadores, ou se a confirmação não puder abrir | mostra a instrução para instalar pelo menu |
 
 - **RN-44:** o botão não aparece para quem já abriu o jogo como app e some assim que a instalação termina.
+- **RN-45:** ao acertar o bairro do dia, um convite para instalar abre sozinho quando a mensagem de parabéns termina. "Adicionar à tela inicial" segue a RN-43 e "Agora não" fecha. Ele abre uma vez por acerto: não aparece ao pular, no modo infinito, ao recarregar a página nem para quem já abriu o jogo como app.
