@@ -9,6 +9,7 @@
 | `src/data.js` | Carrega os GeoJSON e sorteia o bairro (`getBairroDoDia` e `getBairroAleatorio`) |
 | `src/storage.js` | Salva e carrega a partida do dia no `localStorage` |
 | `src/map.js` | Mapa Leaflet, camadas, botão de regiões e limites de zoom |
+| `src/instalar.js` | Botão "Adicionar à tela inicial": convite do navegador ou passo a passo |
 | `src/dom.js` | Elementos da página, textos, autocomplete, ajuda e celebração |
 | `src/utils.js` | Remoção de acentos, direção, popup e resumo para compartilhar |
 
@@ -32,6 +33,14 @@
 6. No acerto, a silhueta é removida, o bairro fica verde e a celebração aparece por 4 segundos.
 
 7. A partida do dia é salva como `{ dia, palpites, pulou, dica }`, com os nomes na ordem de envio. `abrirBairroDoDia()` registra de novo esses palpites, sem a celebração, ao abrir a página e ao voltar do modo infinito.
+
+## Instalação como app
+`public/manifest.webmanifest` e `public/icones/` são copiados sem alteração para o site. Não há service worker: o app precisa de internet para abrir.
+
+Só Chrome, Edge e parecidos enviam o evento `beforeinstallprompt`, que permite instalar pelo botão. Nos demais, `detectarNavegador()` escolhe o passo a passo pelo user agent. Ao testar, a instalação exige HTTPS ou localhost.
+
+## Virada do dia
+`conferirDia()` roda quando a página volta a ficar visível. Se a data mudou, `carregarDia()` abre o bairro novo sem recarregar a página, então funciona sem internet. Por outro lado, uma versão nova do site só chega quando a página é carregada de novo.
 
 ## Rodadas
 `state` guarda só a rodada na tela: bairro, palpites, silhueta e camadas do mapa. `trocarRodada()` limpa o mapa e cria outra, sem recarregar a página. `partidaDoDia` é a cópia do jogo diário e só muda quando `state.infinito` é falso. Depois de mudar `state`, chamar `atualizarTela()`.

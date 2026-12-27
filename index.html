@@ -2,13 +2,17 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icones/icone.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icones/icone-192.png" />
+    <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="apple-mobile-web-app-title" content="BairroGuessr" />
     <meta name="theme-color" content="#0a9fe3" />
     <meta name="description" content="Descubra o bairro do dia na cidade do Rio de Janeiro." />
     <title>BairroGuessr</title>
@@ -106,6 +110,7 @@
         <div id="resultado" aria-live="polite"></div>
 
         <button id="jogar-btn" class="botao-principal" type="button" hidden>Jogar mais</button>
+        <button id="instalar-btn" class="botao-discreto instalar-btn" type="button">Adicionar à tela inicial</button>
 
         <ul class="passos passos-inicio" aria-label="Como jogar">
           <li>
@@ -143,21 +148,21 @@
       <ul class="passos">
         <li>
           <svg class="icone" aria-hidden="true"><use href="#i-lupa" /></svg>
-          <span>Digite um bairro da cidade do Rio e envie. Não há limite de tentativas.</span>
+          <span>Digite um bairro do Rio e envie. Pode errar à vontade.</span>
         </li>
         <li>
           <span class="amostra-cores" aria-hidden="true"></span>
-          <span>Ele aparece no mapa: quanto mais verde, mais perto; quanto mais vermelho, mais longe.</span>
+          <span>No mapa, verde está perto e vermelho está longe.</span>
         </li>
         <li>
           <svg class="icone" aria-hidden="true"><use href="#i-seta" /></svg>
-          <span>A distância e a seta mostram o caminho do seu palpite até o bairro certo.</span>
+          <span>A seta mostra para que lado fica o bairro certo.</span>
         </li>
       </ul>
-      <p>Está difícil? <strong>Mostrar Regiões</strong> desenha as regiões da cidade no mapa. Depois de 4 palpites, <strong>Dica</strong> mostra as iniciais do bairro; a partir do 6º, dá para <strong>Pular</strong>.</p>
-      <p>Quando terminar, <strong>Jogar mais</strong> abre o modo infinito, com bairros sorteados ao acaso.</p>
-      <p>O bairro muda todo dia. Para voltar amanhã, adicione o site à tela inicial pelo menu do navegador.</p>
+      <p>Está difícil? <strong>Mostrar Regiões</strong> ajuda desde o início. <strong>Dica</strong> aparece depois de 4 palpites, e <strong>Pular</strong>, a partir do 6º.</p>
+      <p>Todo dia tem um bairro novo. Quer continuar? <strong>Jogar mais</strong> sorteia outros, sem fim.</p>
       <button id="fechar-btn" class="botao-principal" type="button">Entendi</button>
+      <button id="ajuda-instalar" class="botao-discreto instalar-btn" type="button" hidden>Adicionar à tela inicial</button>
     </dialog>
 
     <dialog id="confirmar-pular" aria-labelledby="pular-titulo">
@@ -165,6 +170,13 @@
       <p>Você vai ver a resposta e não poderá mais tentar hoje.</p>
       <button id="cancelar-pular-btn" class="botao-principal" type="button">Continuar tentando</button>
       <button id="confirmar-pular-btn" class="botao-discreto" type="button">Pular e ver a resposta</button>
+    </dialog>
+
+    <dialog id="instalar" aria-labelledby="instalar-titulo">
+      <h2 id="instalar-titulo">Adicionar à tela inicial</h2>
+      <p id="instalar-texto"></p>
+      <ol id="instalar-passos" class="passos-numerados"></ol>
+      <button id="fechar-instalar-btn" class="botao-principal" type="button">Entendi</button>
     </dialog>
 
     <script type="module" src="/main.js"></script>

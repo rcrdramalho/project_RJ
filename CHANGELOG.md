@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Hint with the initials of the neighborhood after 4 guesses.
 - Option to skip the neighborhood of the day from the 6th guess on.
 - Infinite mode with random neighborhoods, unlocked when the game of the day ends.
+- The game can be installed on the home screen, with an install button or step-by-step instructions depending on the browser.
+- New icon based on Rio street signs.
+- Returning to an open game on another day now loads the new neighborhood.
 
 ### Changed
 

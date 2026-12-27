@@ -40,6 +40,9 @@ Muita gente vem de um link no Instagram, sem conhecer o jogo e em uma janela bai
 - Ensinar durante o jogo, com frases curtas; nunca abrir janela por cima.
 - Em tela de toque, enviar um palpite fecha o teclado e volta ao mapa.
 
+## Ícone do app
+Placa de rua azul com um "?" no lugar do nome e o ponto na cor do sol. O desenho está em `public/icones/icone.svg`. O `apple-touch-icon.png` ocupa o quadrado todo, porque o iPhone arredonda os cantos, e o `icone-mascara-512.png` não tem borda, porque o Android pode recortá-lo em círculo.
+
 ## Fim da partida e modo infinito
 - Ao terminar, o resultado e o botão de continuar sobem para logo abaixo do mapa (classe `terminou` em `#jogo`), para caberem na tela do celular.
 - Bairro pulado aparece em azul de placa, fora da escala de cores dos palpites.

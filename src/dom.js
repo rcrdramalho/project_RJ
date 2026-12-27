@@ -15,6 +15,33 @@ const DIRECOES = {
 
 const CORES_CONFETE = ["#ffc400", "#ffffff", "#f0381c", "#00a651", "#0a9fe3"];
 
+const PASSOS_INSTALACAO = {
+  ios: {
+    texto: "No iPhone e no iPad, a instalação é pelo menu do navegador:",
+    passos: [
+      "Toque em Compartilhar, o quadrado com uma seta para cima. Se ele não aparecer, toque antes nos três pontinhos.",
+      "Escolha “Adicionar à Tela de Início”.",
+      "Toque em “Adicionar”.",
+    ],
+  },
+  app: {
+    texto: "Aqui dentro do aplicativo não dá para instalar. Abra o jogo no navegador:",
+    passos: [
+      "Toque nos três pontinhos no canto da tela.",
+      "Escolha abrir no navegador.",
+      "Lá, toque no botão de ajuda e em “Adicionar à tela inicial”. Os palpites de hoje não vão junto.",
+    ],
+  },
+  outro: {
+    texto: "Neste navegador, a instalação é pelo menu:",
+    passos: [
+      "Abra o menu do navegador.",
+      "Escolha “Instalar” ou “Adicionar à tela inicial”.",
+      "Se não encontrar essa opção, abra o jogo no Chrome ou no Edge.",
+    ],
+  },
+};
+
 function criarElemento(tag, classe = "", texto = "") {
   const elemento = document.createElement(tag);
   elemento.className = classe;
@@ -59,6 +86,12 @@ export function getElements() {
     dicaBtn: document.getElementById("dica-btn"),
     pularBtn: document.getElementById("pular-btn"),
     jogarBtn: document.getElementById("jogar-btn"),
+    instalarBtns: document.querySelectorAll(".instalar-btn"),
+    ajudaInstalar: document.getElementById("ajuda-instalar"),
+    instalar: document.getElementById("instalar"),
+    instalarTexto: document.getElementById("instalar-texto"),
+    instalarPassos: document.getElementById("instalar-passos"),
+    fecharInstalarBtn: document.getElementById("fechar-instalar-btn"),
     confirmarPular: document.getElementById("confirmar-pular"),
     confirmarPularBtn: document.getElementById("confirmar-pular-btn"),
     cancelarPularBtn: document.getElementById("cancelar-pular-btn"),
@@ -122,7 +155,20 @@ export function updateDicaInicial({ jogo, dica }, rodada) {
   );
 }
 
-export function updateModo({ faixaInfinito, descobertos }, modo) {
+export function mostrarPassosInstalacao(
+  { instalar, instalarTexto, instalarPassos },
+  navegador
+) {
+  const { texto, passos } = PASSOS_INSTALACAO[navegador];
+  instalarTexto.textContent = texto;
+  instalarPassos.replaceChildren(
+    ...passos.map((passo) => criarElemento("li", "", passo))
+  );
+  instalar.showModal();
+}
+
+export function updateModo({ jogo, faixaInfinito, descobertos }, modo) {
+  jogo.classList.toggle("infinito", modo.infinito);
   faixaInfinito.hidden = !modo.infinito;
   descobertos.textContent =
     modo.descobertos === 1

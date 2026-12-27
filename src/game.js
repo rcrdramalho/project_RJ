@@ -7,6 +7,7 @@ import {
   getBairroAleatorio,
   getChaveDoDia,
 } from "./data";
+import { initInstalacao } from "./instalar";
 import { carregarPartida, salvarPartida } from "./storage";
 import {
   normalizeString,
@@ -86,14 +87,13 @@ function criarRodada(bairro, infinito) {
 }
 
 export function initGame() {
-  const hoje = new Date();
-  const diaDaPartida = getChaveDoDia(hoje);
-  const bairroDoDia = getBairroDoDia(hoje);
   const map = createGameMap();
   const elements = getElements();
 
   // Cópia em memória: o resultado do dia volta mesmo com o armazenamento bloqueado.
-  let partidaDoDia = carregarPartida(diaDaPartida);
+  let partidaDoDia;
+  let diaDaPartida;
+  let bairroDoDia;
   let descobertos = 0;
   let state;
 
@@ -104,6 +104,8 @@ export function initGame() {
   );
   bindDialog(elements.ajuda, elements.ajudaBtn, elements.fecharBtn);
   bindDialog(elements.confirmarPular, null, elements.cancelarPularBtn);
+  bindDialog(elements.instalar, null, elements.fecharInstalarBtn);
+  initInstalacao(elements);
   addRegioesControl(map, regioesData);
   configureMapBounds(map, bairrosData);
 
@@ -154,6 +156,26 @@ export function initGame() {
     elements.input.value = "";
     state = criarRodada(bairro, infinito);
     state.silhueta = addSilhueta(map, bairro);
+  }
+
+  function carregarDia() {
+    const hoje = new Date();
+    diaDaPartida = getChaveDoDia(hoje);
+    bairroDoDia = getBairroDoDia(hoje);
+    partidaDoDia = carregarPartida(diaDaPartida);
+    abrirBairroDoDia();
+  }
+
+  // O app instalado pode voltar do segundo plano em outro dia, sem recarregar a página.
+  function conferirDia() {
+    if (
+      document.visibilityState === "visible" &&
+      getChaveDoDia() !== diaDaPartida
+    ) {
+      // Uma confirmação aberta ontem não pode pular o bairro de hoje.
+      elements.confirmarPular.close();
+      carregarDia();
+    }
   }
 
   function abrirBairroDoDia() {
@@ -375,6 +397,8 @@ export function initGame() {
     abrirRodadaInfinita();
   });
   elements.voltarBtn.addEventListener("click", abrirBairroDoDia);
+  document.addEventListener("visibilitychange", conferirDia);
+  window.addEventListener("pageshow", conferirDia);
 
-  abrirBairroDoDia();
+  carregarDia();
 }

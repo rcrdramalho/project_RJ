@@ -16,7 +16,7 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
 - **RN-01:** existe um bairro correto por data, igual para todos que jogam na mesma data.
 - **RN-02:** participam os 164 bairros da cidade do Rio de Janeiro em `src/dados/bairros.json`.
 - **RN-03:** os bairros seguem uma ordem embaralhada fixa, um por dia. Todos os 164 saem antes de qualquer um repetir, e a ordem recomeça a cada 164 dias.
-- **RN-04:** o dia vira à meia-noite do aparelho do jogador, não no horário do Rio. Uma página já aberta mantém o bairro até ser recarregada.
+- **RN-04:** o dia vira à meia-noite do aparelho do jogador, não no horário do Rio. Quem está jogando na virada continua com o mesmo bairro; ao sair e voltar para o jogo, ou recarregar, o bairro novo aparece, mesmo que a pessoa estivesse no modo infinito.
 
 ## Início da partida
 - **RN-05:** a silhueta do bairro correto aparece em cor escura, no centro do mapa, desde o início, sem nome e sem mapa de fundo.
@@ -84,3 +84,17 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
 - **RN-35:** o modo infinito não altera a partida do dia. "Voltar ao bairro do dia" mostra o resultado diário de novo.
 - **RN-36:** o modo infinito não é salvo. Recarregar volta ao resultado do dia, com "Jogar mais" disponível e a contagem zerada.
 - **RN-37:** no modo infinito, compartilhar copia o nome do jogo, o modo e a quantidade de bairros descobertos, sem citar bairros.
+
+## Instalar como app
+- **RN-41:** o jogo pode ser instalado na tela inicial. Aberto por lá, aparece em tela cheia, sem a barra do navegador, com ícone e nome próprios. Continua precisando de internet.
+- **RN-42:** o botão "Adicionar à tela inicial" aparece junto do resultado do bairro do dia, abaixo de "Jogar mais", e fica sempre na ajuda. Nunca aparece antes do fim da partida nem abre sozinho.
+- **RN-43:** o que o botão faz depende do navegador:
+
+  | Onde a pessoa está | O que acontece |
+  |---|---|
+  | Navegador que permite instalar pelo site (Chrome, Edge e Samsung Internet) | abre a confirmação de instalação do próprio navegador |
+  | iPhone ou iPad | mostra o passo a passo: Compartilhar e "Adicionar à Tela de Início" |
+  | Dentro do Instagram ou de outro app | explica como abrir no navegador, porque ali não dá para instalar |
+  | Outros navegadores, ou se a confirmação não puder abrir | mostra a instrução para instalar pelo menu |
+
+- **RN-44:** o botão não aparece para quem já abriu o jogo como app e some assim que a instalação termina.

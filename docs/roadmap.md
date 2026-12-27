@@ -17,6 +17,7 @@ Antes de implementar um item, atualizar [regras-de-negocio.md](regras-de-negocio
 - [ ] Sequência de dias, taxa de acerto e distribuição de tentativas
 - [ ] Compartilhamento com emojis, sem revelar a resposta
 - [ ] Contagem regressiva para o próximo bairro
+- [x] Instalar como app na tela inicial (RN-41 a RN-44)
 
 ## 3. Carregamento e conteúdo
 - [x] Mapas leves (JavaScript de 2,3 MB para 264 KB comprimidos)

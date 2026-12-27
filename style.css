@@ -304,8 +304,15 @@ button:disabled {
 
 /* No fim da partida, resultado e botão sobem para perto do mapa. */
 .terminou #resultado,
-.terminou #jogar-btn {
+.terminou #jogar-btn,
+.terminou #instalar-btn {
   order: -1;
+}
+
+/* Só no resultado do bairro do dia, e nunca para quem já abriu como app. */
+.jogo:not(.instalavel.terminou) #instalar-btn,
+.infinito #instalar-btn {
+  display: none;
 }
 
 /* Campo de palpite */
@@ -731,6 +738,18 @@ dialog p + p {
   height: 28px;
   border-radius: 6px;
   background: var(--escala);
+}
+
+.passos-numerados {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+}
+
+.passos-numerados li::marker {
+  color: var(--placa);
+  font-weight: 700;
 }
 
 dialog .botao-principal,
