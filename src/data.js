@@ -44,6 +44,11 @@ export function getChaveDoDia(date = new Date()) {
   return new Date(getNumeroDoDia(date) * MS_POR_DIA).toISOString().slice(0, 10);
 }
 
+export function getBairroAleatorio() {
+  const { features } = bairrosData;
+  return features[Math.floor(Math.random() * features.length)];
+}
+
 export function getBairroDoDia(date = new Date()) {
   const posicao = getNumeroDoDia(date) % ordemDosBairros.length;
   return bairrosData.features[ordemDosBairros[posicao]];

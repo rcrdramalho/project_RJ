@@ -5,9 +5,9 @@
 | Arquivo | Papel |
 |---|---|
 | `main.js` | Importa as fontes e o CSS (Leaflet antes de `style.css`) e chama `initGame()` |
-| `src/game.js` | Estado da partida, palpites, cor e faixa de proximidade |
-| `src/data.js` | Carrega os GeoJSON e sorteia o bairro (`getBairroDoDia`) |
-| `src/storage.js` | Salva e carrega os palpites do dia no `localStorage` |
+| `src/game.js` | Rodadas (do dia e do modo infinito), palpites, dica, pular, cor e faixa de proximidade |
+| `src/data.js` | Carrega os GeoJSON e sorteia o bairro (`getBairroDoDia` e `getBairroAleatorio`) |
+| `src/storage.js` | Salva e carrega a partida do dia no `localStorage` |
 | `src/map.js` | Mapa Leaflet, camadas, botão de regiões e limites de zoom |
 | `src/dom.js` | Elementos da página, textos, autocomplete, ajuda e celebração |
 | `src/utils.js` | Remoção de acentos, direção, popup e resumo para compartilhar |
@@ -31,7 +31,10 @@
 5. `state.bairrosDigitados` fica **ordenado por distância**, não pela ordem dos palpites.
 6. No acerto, a silhueta é removida, o bairro fica verde e a celebração aparece por 4 segundos.
 
-7. Cada palpite válido é salvo como `{ dia, palpites }`, com os nomes na ordem de envio. Ao abrir a página, `restaurarPartida()` registra de novo os palpites do mesmo dia, sem a celebração.
+7. A partida do dia é salva como `{ dia, palpites, pulou, dica }`, com os nomes na ordem de envio. `abrirBairroDoDia()` registra de novo esses palpites, sem a celebração, ao abrir a página e ao voltar do modo infinito.
+
+## Rodadas
+`state` guarda só a rodada na tela: bairro, palpites, silhueta e camadas do mapa. `trocarRodada()` limpa o mapa e cria outra, sem recarregar a página. `partidaDoDia` é a cópia do jogo diário e só muda quando `state.infinito` é falso. Depois de mudar `state`, chamar `atualizarTela()`.
 
 ## Cuidado com o sorteio
 Mudar `SEMENTE`, a ordem ou a quantidade de bairros muda o bairro de todos os dias, inclusive o de hoje para quem está no meio da partida.

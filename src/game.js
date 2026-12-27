@@ -4,22 +4,28 @@ import {
   regioesData,
   nomesBairros,
   getBairroDoDia,
+  getBairroAleatorio,
   getChaveDoDia,
 } from "./data";
-import { carregarPalpites, salvarPalpites } from "./storage";
+import { carregarPartida, salvarPartida } from "./storage";
 import {
   normalizeString,
   obterDirecao,
   createPopupBairro,
   montarResumoCompartilhavel,
+  montarResumoInfinito,
 } from "./utils";
 import {
   getElements,
   initAutocomplete,
-  bindHelpModal,
+  bindDialog,
   updateTentativas,
   updateMelhorPalpite,
   updateDicaProximidade,
+  updateDicaInicial,
+  updateAjudas,
+  updateModo,
+  mostrarMapa,
   setShareFeedback,
   liberarPalpites,
   bloquearPalpites,
@@ -27,9 +33,11 @@ import {
   limparErro,
   renderResultados,
   showCelebration,
+  hideCelebration,
 } from "./dom";
 import {
   createGameMap,
+  addSilhueta,
   addFeatureLayer,
   addRegioesControl,
   configureMapBounds,
@@ -37,6 +45,8 @@ import {
 } from "./map";
 
 const DISTANCIA_MAXIMA_COR = 25;
+const PALPITES_PARA_DICA = 4;
+const PALPITES_PARA_PULAR = 6;
 
 function calcularCor(distance) {
   const proximidade = 1 - Math.min(distance / DISTANCIA_MAXIMA_COR, 1);
@@ -59,38 +69,136 @@ function classificarProximidade(distance) {
   return "longe";
 }
 
-export function initGame() {
-  const hoje = new Date();
-  const diaDaPartida = getChaveDoDia(hoje);
-  const bairroPrinc = getBairroDoDia(hoje);
-  const { map, hiddenLayer } = createGameMap(bairroPrinc);
-  const elements = getElements();
-
-  const state = {
+function criarRodada(bairro, infinito) {
+  return {
+    bairro,
+    infinito,
     acertou: false,
-    bairrocerto: "",
+    pulou: false,
+    dicaAberta: false,
     bairrosDigitados: [],
     palpitesEmOrdem: [],
     ultimoPalpite: null,
     tentativas: 0,
+    camadas: [],
+    silhueta: null,
   };
+}
+
+export function initGame() {
+  const hoje = new Date();
+  const diaDaPartida = getChaveDoDia(hoje);
+  const bairroDoDia = getBairroDoDia(hoje);
+  const map = createGameMap();
+  const elements = getElements();
+
+  // Cópia em memória: o resultado do dia volta mesmo com o armazenamento bloqueado.
+  let partidaDoDia = carregarPartida(diaDaPartida);
+  let descobertos = 0;
+  let state;
 
   const autocomplete = initAutocomplete(
     elements.input,
     nomesBairros,
     normalizeString
   );
-  bindHelpModal(elements);
+  bindDialog(elements.ajuda, elements.ajudaBtn, elements.fecharBtn);
+  bindDialog(elements.confirmarPular, null, elements.cancelarPularBtn);
   addRegioesControl(map, regioesData);
   configureMapBounds(map, bairrosData);
-  updateTentativas(elements.tentativasCount, state.tentativas);
-  updateMelhorPalpite(elements.melhorPalpite, state.bairrosDigitados);
-  updateDicaProximidade(elements.dicaProximidade, state.ultimoPalpite);
-  renderResultados(elements.resultado, state);
-  liberarPalpites(elements);
+
+  function terminou() {
+    return state.acertou || state.pulou;
+  }
+
+  function atualizarAjudas() {
+    updateAjudas(elements, {
+      nome: state.bairro.properties.nome,
+      dicaAberta: state.dicaAberta && !terminou(),
+      podeVerDica:
+        !terminou() &&
+        !state.dicaAberta &&
+        state.tentativas >= PALPITES_PARA_DICA,
+      podePular:
+        !terminou() &&
+        (state.infinito || state.tentativas >= PALPITES_PARA_PULAR),
+    });
+  }
+
+  function atualizarTela() {
+    updateModo(elements, { infinito: state.infinito, descobertos });
+    updateTentativas(elements.tentativasCount, state.tentativas);
+    updateMelhorPalpite(elements.melhorPalpite, state.bairrosDigitados);
+    updateDicaProximidade(elements.dicaProximidade, state.ultimoPalpite);
+    updateDicaInicial(elements, state);
+    atualizarAjudas();
+    renderResultados(elements, state);
+
+    if (terminou()) {
+      bloquearPalpites(elements);
+    } else {
+      liberarPalpites(elements);
+    }
+  }
+
+  function trocarRodada(bairro, infinito) {
+    if (state) {
+      state.silhueta.remove();
+      state.camadas.forEach((camada) => camada.remove());
+      map.closePopup();
+    }
+
+    hideCelebration(elements);
+    autocomplete.close();
+    limparErro(elements.input);
+    elements.input.value = "";
+    state = criarRodada(bairro, infinito);
+    state.silhueta = addSilhueta(map, bairro);
+  }
+
+  function abrirBairroDoDia() {
+    trocarRodada(bairroDoDia, false);
+
+    for (const nome of partidaDoDia.palpites) {
+      const feature = encontrarBairro(String(nome));
+
+      if (feature && !state.acertou) {
+        registrarPalpite(feature, { animar: false });
+      }
+    }
+
+    state.dicaAberta = partidaDoDia.dica;
+
+    if (partidaDoDia.pulou && !state.acertou) {
+      revelarBairro({ animar: false });
+    }
+
+    atualizarTela();
+  }
+
+  function abrirRodadaInfinita() {
+    trocarRodada(getBairroAleatorio(), true);
+    atualizarTela();
+    mostrarMapa(elements);
+  }
+
+  function salvarPartidaDoDia() {
+    if (state.infinito) {
+      return;
+    }
+
+    partidaDoDia = {
+      palpites: [...state.palpitesEmOrdem],
+      pulou: state.pulou,
+      dica: state.dicaAberta,
+    };
+    salvarPartida(diaDaPartida, partidaDoDia);
+  }
 
   function compartilharProgresso() {
-    const resumo = montarResumoCompartilhavel(state);
+    const resumo = state.infinito
+      ? montarResumoInfinito(descobertos)
+      : montarResumoCompartilhavel(state);
 
     navigator.clipboard
       .writeText(resumo)
@@ -116,8 +224,29 @@ export function initGame() {
     });
   }
 
+  function pintarBairro(feature, estilo) {
+    const camada = addFeatureLayer(map, feature, {
+      style: () => ({ color: "#101820", fillOpacity: 1, ...estilo }),
+      popupFactory: createPopupBairro,
+    });
+
+    state.camadas.push(camada);
+    return camada;
+  }
+
+  function destacarResposta(fillColor, animar) {
+    const camada = pintarBairro(state.bairro, {
+      fillColor,
+      weight: 3,
+      className: "bairro-correto",
+    });
+
+    state.silhueta.remove();
+    enquadrar(map, camada.getBounds(), animar);
+  }
+
   function registrarPalpite(feature, { animar }) {
-    const centroideCorreto = bairroPrinc.properties.centro;
+    const centroideCorreto = state.bairro.properties.centro;
     const centroidePalpite = feature.properties.centro;
     const distance = calcularDistancia(centroideCorreto, centroidePalpite, {
       units: "kilometers",
@@ -136,57 +265,34 @@ export function initGame() {
     state.palpitesEmOrdem.push(palpite.nome);
     state.bairrosDigitados.push(palpite);
     state.bairrosDigitados.sort((a, b) => a.distancia - b.distancia);
-    updateTentativas(elements.tentativasCount, state.tentativas);
-    updateMelhorPalpite(elements.melhorPalpite, state.bairrosDigitados);
-    updateDicaProximidade(elements.dicaProximidade, palpite);
 
-    if (feature === bairroPrinc) {
-      const layer = addFeatureLayer(map, feature, {
-        style: function () {
-          return {
-            color: "#101820",
-            fillColor: "#00a651",
-            fillOpacity: 1,
-            weight: 3,
-            className: "bairro-correto",
-          };
-        },
-        popupFactory: createPopupBairro,
-      });
-
-      hiddenLayer.remove();
-      enquadrar(map, layer.getBounds(), animar);
+    if (feature === state.bairro) {
       state.acertou = true;
-      state.bairrocerto = palpite.nome;
-      bloquearPalpites(elements);
-    } else {
-      const layer = addFeatureLayer(map, feature, {
-        style: function () {
-          return {
-            color: "#101820",
-            fillColor: palpite.cor,
-            fillOpacity: 1,
-            weight: 1.5,
-            className: "bairro-palpite",
-          };
-        },
-        popupFactory: createPopupBairro,
-      });
-
-      enquadrar(
-        map,
-        hiddenLayer.getBounds().extend(layer.getBounds()),
-        animar
-      );
+      destacarResposta("#00a651", animar);
+      return;
     }
 
-    renderResultados(elements.resultado, state);
+    const camada = pintarBairro(feature, {
+      fillColor: palpite.cor,
+      weight: 1.5,
+      className: "bairro-palpite",
+    });
+    enquadrar(
+      map,
+      state.silhueta.getBounds().extend(camada.getBounds()),
+      animar
+    );
+  }
+
+  function revelarBairro({ animar }) {
+    state.pulou = true;
+    destacarResposta("#0a3fb8", animar);
   }
 
   function processarTentativa() {
     const textoDigitado = elements.input.value.trim();
 
-    if (!textoDigitado || state.acertou) {
+    if (!textoDigitado || terminou()) {
       return;
     }
 
@@ -203,24 +309,39 @@ export function initGame() {
 
     limparErro(elements.input);
     registrarPalpite(feature, { animar: true });
-    salvarPalpites(diaDaPartida, state.palpitesEmOrdem);
+
+    if (state.acertou && state.infinito) {
+      descobertos += 1;
+    }
+
+    salvarPartidaDoDia();
+    atualizarTela();
     elements.input.value = "";
+    mostrarMapa(elements);
 
     if (state.acertou) {
+      const rodada = state;
+
       setTimeout(function () {
-        showCelebration(elements, state.bairrocerto);
+        if (state === rodada) {
+          showCelebration(elements, rodada);
+        }
       }, 500);
     }
   }
 
-  function restaurarPartida() {
-    for (const nome of carregarPalpites(diaDaPartida)) {
-      const feature = encontrarBairro(String(nome));
-
-      if (feature && !state.acertou) {
-        registrarPalpite(feature, { animar: false });
-      }
+  function pular() {
+    if (terminou()) {
+      return;
     }
+
+    autocomplete.close();
+    limparErro(elements.input);
+    elements.input.value = "";
+    revelarBairro({ animar: true });
+    salvarPartidaDoDia();
+    atualizarTela();
+    mostrarMapa(elements);
   }
 
   elements.button.addEventListener("click", processarTentativa);
@@ -230,5 +351,30 @@ export function initGame() {
     }
   });
   elements.compartilharBtn.addEventListener("click", compartilharProgresso);
-  restaurarPartida();
+  elements.dicaBtn.addEventListener("click", function () {
+    state.dicaAberta = true;
+    salvarPartidaDoDia();
+    atualizarAjudas();
+  });
+  elements.pularBtn.addEventListener("click", function () {
+    if (state.infinito) {
+      pular();
+    } else {
+      elements.confirmarPular.showModal();
+    }
+  });
+  elements.confirmarPularBtn.addEventListener("click", function () {
+    elements.confirmarPular.close();
+    pular();
+  });
+  elements.jogarBtn.addEventListener("click", function () {
+    if (!state.infinito) {
+      descobertos = 0;
+    }
+
+    abrirRodadaInfinita();
+  });
+  elements.voltarBtn.addEventListener("click", abrirBairroDoDia);
+
+  abrirBairroDoDia();
 }

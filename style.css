@@ -61,6 +61,10 @@ button:disabled {
   box-shadow: 0 0 0 2px var(--tinta);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .icones {
   position: absolute;
   width: 0;
@@ -148,7 +152,8 @@ button:disabled {
 
 /* Botões */
 .botao-claro,
-.botao-principal {
+.botao-principal,
+.botao-discreto {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -177,6 +182,15 @@ button:disabled {
   background: var(--placa-escura);
 }
 
+.botao-discreto {
+  background: var(--papel);
+}
+
+.botao-discreto:hover {
+  background: var(--realce);
+}
+
+.botao-discreto:active,
 .botao-claro:active,
 .botao-principal:active,
 #enviar-btn:active:enabled {
@@ -231,6 +245,67 @@ button:disabled {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+/* Modo infinito */
+.faixa-infinito {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 10px;
+  background: var(--placa);
+  color: #fff;
+  line-height: 1.25;
+}
+
+.faixa-infinito strong {
+  margin-right: 8px;
+  font: 700 1.3rem/1.1 var(--titulo);
+}
+
+.faixa-infinito span {
+  white-space: nowrap;
+}
+
+/* Dica e pular */
+.ajudas {
+  display: flex;
+  gap: 10px;
+}
+
+.ajudas button {
+  flex: 1;
+}
+
+.dica-letras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--realce);
+  font: 700 1.4rem/1.15 var(--titulo);
+}
+
+.palavra {
+  display: flex;
+  gap: 4px;
+}
+
+.letra {
+  width: 0.7em;
+  height: 1.2em;
+  border-bottom: 2px solid var(--tinta);
+  text-align: center;
+}
+
+/* No fim da partida, resultado e botão sobem para perto do mapa. */
+.terminou #resultado,
+.terminou #jogar-btn {
+  order: -1;
 }
 
 /* Campo de palpite */
@@ -379,18 +454,46 @@ button:disabled {
 }
 
 /* Palpites */
-#resultado {
-  flex: 1;
-  min-height: 72px;
+.dica {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--realce);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
-.vazio,
-.aviso {
-  padding: 14px 0;
-  color: var(--tinta-suave);
+.inicio .placar,
+.inicio .legenda,
+.jogo:not(.inicio) .passos-inicio {
+  display: none;
+}
+
+.dica .icone {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--placa);
+  transform: rotate(var(--angulo, 0deg));
+}
+
+#compartilhar-btn {
+  margin-top: auto;
+}
+
+.ajudas:not(:has(> :not([hidden]))),
+#resultado:empty {
+  margin-bottom: -16px;
+}
+
+.passos.passos-inicio {
+  gap: 8px;
+  margin: 0;
 }
 
 .aviso {
+  padding: 4px 0;
   color: var(--alerta);
   font-weight: 600;
 }
@@ -462,7 +565,7 @@ button:disabled {
   animation: chegar 0.4s ease-out;
 }
 
-.vitoria {
+.fim {
   display: grid;
   justify-items: start;
   gap: 12px;
@@ -630,9 +733,14 @@ dialog p + p {
   background: var(--escala);
 }
 
-dialog .botao-principal {
+dialog .botao-principal,
+dialog .botao-discreto {
   width: 100%;
   margin-top: 20px;
+}
+
+dialog .botao-discreto {
+  margin-top: 10px;
 }
 
 @keyframes nuvens { to { transform: translateX(60px); } }
@@ -719,6 +827,19 @@ dialog .botao-principal {
 
   .placar > div {
     padding: 8px 10px;
+  }
+
+  .faixa-infinito {
+    padding-left: 12px;
+  }
+
+  .faixa-infinito strong {
+    display: block;
+  }
+
+  .faixa-infinito button {
+    padding: 6px 12px;
+    font-size: 0.95rem;
   }
 }
 

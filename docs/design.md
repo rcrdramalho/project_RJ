@@ -34,6 +34,18 @@ O uso principal é no celular: desenhar e conferir primeiro em 375 px, depois no
 - Até 820 px: uma coluna, na ordem mapa, campo, placar e palpites. O botão "Como jogar" vira "?".
 - Conferir também em 320 px de largura.
 
+## Quem chega pela primeira vez
+Muita gente vem de um link no Instagram, sem conhecer o jogo e em uma janela baixa (conferir em 390 x 660 px).
+- A tela inicial tem só mapa, campo e três dicas de uma linha. Placar e legenda entram após o primeiro palpite (classe `inicio` em `#jogo`).
+- Ensinar durante o jogo, com frases curtas; nunca abrir janela por cima.
+- Em tela de toque, enviar um palpite fecha o teclado e volta ao mapa.
+
+## Fim da partida e modo infinito
+- Ao terminar, o resultado e o botão de continuar sobem para logo abaixo do mapa (classe `terminou` em `#jogo`), para caberem na tela do celular.
+- Bairro pulado aparece em azul de placa, fora da escala de cores dos palpites.
+- A faixa azul no topo do jogo identifica o modo infinito.
+- `botao-discreto` (fundo branco) é para ações secundárias, como Dica, Pular e Voltar.
+
 ## Ícones
 Ficam no bloco `.icones` do `index.html` e são usados com `<use href="#i-nome">`. A seta aponta para o norte e gira conforme `DIRECOES`, em `src/dom.js`.
 

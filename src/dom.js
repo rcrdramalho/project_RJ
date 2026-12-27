@@ -39,6 +39,8 @@ function formatarDistancia(distancia) {
 
 export function getElements() {
   return {
+    jogo: document.getElementById("jogo"),
+    dica: document.getElementById("dica"),
     input: document.getElementById("bairro-input"),
     button: document.getElementById("enviar-btn"),
     tentativasCount: document.getElementById("tentativas-count"),
@@ -48,7 +50,18 @@ export function getElements() {
     compartilharTexto: document.getElementById("compartilhar-texto"),
     resultado: document.getElementById("resultado"),
     celebration: document.getElementById("celebration"),
+    celebracaoTexto: document.getElementById("celebracao-texto"),
     confete: document.getElementById("confete"),
+    faixaInfinito: document.getElementById("faixa-infinito"),
+    descobertos: document.getElementById("descobertos"),
+    voltarBtn: document.getElementById("voltar-btn"),
+    dicaLetras: document.getElementById("dica-letras"),
+    dicaBtn: document.getElementById("dica-btn"),
+    pularBtn: document.getElementById("pular-btn"),
+    jogarBtn: document.getElementById("jogar-btn"),
+    confirmarPular: document.getElementById("confirmar-pular"),
+    confirmarPularBtn: document.getElementById("confirmar-pular-btn"),
+    cancelarPularBtn: document.getElementById("cancelar-pular-btn"),
     bairroAcertado: document.getElementById("bairro-acertado"),
     ajudaBtn: document.getElementById("ajuda-btn"),
     fecharBtn: document.getElementById("fechar-btn"),
@@ -69,20 +82,102 @@ export function initAutocomplete(input, nomesBairros, normalizeString) {
   });
 }
 
-export function bindHelpModal({ ajudaBtn, fecharBtn, ajuda }) {
-  ajudaBtn.addEventListener("click", function () {
-    ajuda.showModal();
+export function bindDialog(dialog, abrirBtn, fecharBtn) {
+  abrirBtn?.addEventListener("click", function () {
+    dialog.showModal();
   });
 
   fecharBtn.addEventListener("click", function () {
-    ajuda.close();
+    dialog.close();
   });
 
-  ajuda.addEventListener("click", function (event) {
-    if (event.target === ajuda) {
-      ajuda.close();
+  dialog.addEventListener("click", function (event) {
+    if (event.target === dialog) {
+      dialog.close();
     }
   });
+}
+
+// Quem nunca jogou aprende a ler distância e seta no primeiro palpite.
+export function updateDicaInicial({ jogo, dica }, rodada) {
+  const { infinito, tentativas, acertou, ultimoPalpite } = rodada;
+  jogo.classList.toggle("inicio", !infinito && tentativas === 0);
+  dica.hidden = infinito || tentativas !== 1 || acertou;
+
+  if (dica.hidden) {
+    return;
+  }
+
+  const { nome: nomeDirecao, angulo } = DIRECOES[ultimoPalpite.direcao];
+  const distancia = formatarDistancia(ultimoPalpite.distancia);
+  const texto =
+    angulo === undefined
+      ? `O bairro do dia está colado em ${ultimoPalpite.nome}, a ${distancia}.`
+      : `O bairro do dia fica a ${distancia} de ${ultimoPalpite.nome}, na direção ${nomeDirecao}. Tente um para esse lado.`;
+
+  dica.style.setProperty("--angulo", `${angulo ?? 0}deg`);
+  dica.replaceChildren(
+    criarIcone(angulo === undefined ? "alvo" : "seta"),
+    criarElemento("span", "", texto)
+  );
+}
+
+export function updateModo({ faixaInfinito, descobertos }, modo) {
+  faixaInfinito.hidden = !modo.infinito;
+  descobertos.textContent =
+    modo.descobertos === 1
+      ? "1 bairro descoberto"
+      : `${modo.descobertos} bairros descobertos`;
+}
+
+export function updateAjudas(
+  { dicaLetras, dicaBtn, pularBtn },
+  { nome, dicaAberta, podeVerDica, podePular }
+) {
+  dicaBtn.hidden = !podeVerDica;
+  pularBtn.hidden = !podePular;
+  dicaLetras.hidden = !dicaAberta;
+  dicaLetras.replaceChildren(...(dicaAberta ? criarLetras(nome) : []));
+}
+
+// Primeira letra de cada palavra e um traço para cada letra restante.
+function criarLetras(nome) {
+  const palavras = nome.split(" ").map(function (palavra) {
+    const letras = palavra.match(/\p{L}/gu);
+    const grupo = criarElemento("span", "palavra");
+    let primeira = true;
+
+    grupo.setAttribute("aria-hidden", "true");
+
+    for (const caractere of palavra) {
+      if (!/\p{L}/u.test(caractere)) {
+        grupo.append(criarElemento("span", "", caractere));
+        continue;
+      }
+
+      grupo.append(criarElemento("span", "letra", primeira ? caractere : ""));
+      primeira = false;
+    }
+
+    return { grupo, leitura: `${letras[0]}, ${letras.length} letras` };
+  });
+
+  return [
+    criarElemento(
+      "span",
+      "visually-hidden",
+      `Iniciais: ${palavras.map(({ leitura }) => leitura).join("; ")}`
+    ),
+    ...palavras.map(({ grupo }) => grupo),
+  ];
+}
+
+// No celular, fecha o teclado e volta ao mapa para o palpite aparecer.
+export function mostrarMapa({ input, jogo }) {
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    input.blur();
+    jogo.scrollIntoView({ block: "start" });
+  }
 }
 
 export function updateTentativas(tentativasCount, tentativas) {
@@ -112,7 +207,8 @@ export function setShareFeedback(compartilharTexto, texto) {
   compartilharTexto.textContent = texto;
 }
 
-export function liberarPalpites({ button }) {
+export function liberarPalpites({ input, button }) {
+  input.disabled = false;
   button.disabled = false;
 }
 
@@ -135,27 +231,36 @@ export function limparErro(input) {
   input.closest(".palpite").classList.remove("erro");
 }
 
-export function renderResultados(resultado, state) {
-  if (state.acertou) {
-    const vitoria = criarElemento("div", "vitoria");
-    const placa = criarElemento("p", "placa", state.bairrocerto);
-    placa.prepend(criarElemento("small", "", "Bairro correto!"));
-    vitoria.append(
-      placa,
-      criarElemento(
-        "p",
-        "",
-        "Todo dia o bairro muda. Volte amanhã para o próximo bairro!"
-      )
+export function renderResultados({ jogo, resultado, jogarBtn }, state) {
+  const terminou = state.acertou || state.pulou;
+  jogo.classList.toggle("terminou", terminou);
+  jogarBtn.hidden = !terminou;
+  jogarBtn.textContent = state.infinito ? "Próximo bairro" : "Jogar mais";
+
+  if (terminou) {
+    const fim = criarElemento("div", "fim");
+    const placa = criarElemento("p", "placa", state.bairro.properties.nome);
+    placa.prepend(
+      criarElemento("small", "", state.acertou ? "Bairro correto!" : "O bairro era")
     );
-    resultado.replaceChildren(vitoria);
+    fim.append(placa);
+
+    if (!state.infinito) {
+      fim.append(
+        criarElemento(
+          "p",
+          "",
+          "Todo dia o bairro muda. Volte amanhã para o próximo bairro!"
+        )
+      );
+    }
+
+    resultado.replaceChildren(fim);
     return;
   }
 
-  if (state.bairrosDigitados.length === 0) {
-    resultado.replaceChildren(
-      criarElemento("p", "vazio", "Seus palpites aparecem aqui, do mais perto ao mais longe.")
-    );
+  if (state.tentativas === 0) {
+    resultado.replaceChildren();
     return;
   }
 
@@ -187,15 +292,25 @@ function criarItemPalpite(palpite, novo) {
   return item;
 }
 
-export function showCelebration({ celebration, confete, bairroAcertado }, nomeBairro) {
-  bairroAcertado.textContent = nomeBairro;
+let fimDaCelebracao;
+
+export function showCelebration(elements, { bairro, infinito }) {
+  const { celebration, celebracaoTexto, confete, bairroAcertado } = elements;
+
+  celebracaoTexto.textContent = infinito
+    ? "Parabéns! O bairro é"
+    : "Parabéns! O bairro de hoje é";
+  bairroAcertado.textContent = bairro.properties.nome;
   confete.replaceChildren(...Array.from({ length: 60 }, criarConfete));
   celebration.classList.add("celebration-active");
+  clearTimeout(fimDaCelebracao);
+  fimDaCelebracao = setTimeout(() => hideCelebration(elements), 4000);
+}
 
-  setTimeout(function () {
-    celebration.classList.remove("celebration-active");
-    confete.replaceChildren();
-  }, 4000);
+export function hideCelebration({ celebration, confete }) {
+  clearTimeout(fimDaCelebracao);
+  celebration.classList.remove("celebration-active");
+  confete.replaceChildren();
 }
 
 function criarConfete(_, indice) {

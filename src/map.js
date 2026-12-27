@@ -13,8 +13,8 @@ const CORES_REGIOES = [
   "#0097a7",
 ];
 
-export function createGameMap(bairroPrinc) {
-  const hiddenLayer = leaflet.geoJSON(bairroPrinc, {
+export function addSilhueta(map, bairro) {
+  const silhueta = leaflet.geoJSON(bairro, {
     style: function () {
       return {
         color: "#ffffff",
@@ -26,6 +26,11 @@ export function createGameMap(bairroPrinc) {
     },
   });
 
+  enquadrar(map, silhueta.getBounds(), false);
+  return silhueta.addTo(map);
+}
+
+export function createGameMap() {
   const map = leaflet.map("mapid", {
     minZoom: 9,
     maxZoom: 14,
@@ -36,10 +41,7 @@ export function createGameMap(bairroPrinc) {
   leaflet.control
     .zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" })
     .addTo(map);
-  enquadrar(map, hiddenLayer.getBounds(), false);
-  hiddenLayer.addTo(map);
-
-  return { map, hiddenLayer };
+  return map;
 }
 
 export function enquadrar(map, limites, animar) {

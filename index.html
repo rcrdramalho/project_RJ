@@ -49,14 +49,19 @@
     </header>
     <div class="calcadao" aria-hidden="true"></div>
 
-    <main class="jogo">
+    <main id="jogo" class="jogo inicio">
+      <div id="faixa-infinito" class="faixa-infinito" hidden>
+        <p><strong>Modo infinito</strong> <span id="descobertos" aria-live="polite"></span></p>
+        <button id="voltar-btn" class="botao-discreto" type="button">Voltar ao bairro do dia</button>
+      </div>
+
       <section class="area-mapa" aria-label="Mapa">
-        <h2>Qual é o bairro de hoje?</h2>
+        <h2>Que bairro do Rio é este?</h2>
         <div id="mapid"></div>
         <div class="legenda" aria-hidden="true">
-          <span>25 km ou mais</span>
+          <span>longe</span>
           <span class="legenda-cores"></span>
-          <span>na mosca</span>
+          <span>perto</span>
         </div>
       </section>
 
@@ -74,6 +79,8 @@
           <button id="enviar-btn" type="button" disabled>Enviar</button>
         </div>
 
+        <p id="dica" class="dica" aria-live="polite" hidden></p>
+
         <dl class="placar">
           <div>
             <dt>Tentativas</dt>
@@ -89,7 +96,31 @@
           </div>
         </dl>
 
+        <p id="dica-letras" class="dica-letras" aria-live="polite" hidden></p>
+
+        <div class="ajudas">
+          <button id="dica-btn" class="botao-discreto" type="button" hidden>Dica</button>
+          <button id="pular-btn" class="botao-discreto" type="button" hidden>Pular</button>
+        </div>
+
         <div id="resultado" aria-live="polite"></div>
+
+        <button id="jogar-btn" class="botao-principal" type="button" hidden>Jogar mais</button>
+
+        <ul class="passos passos-inicio" aria-label="Como jogar">
+          <li>
+            <svg class="icone" aria-hidden="true"><use href="#i-lupa" /></svg>
+            <span>Chute qualquer bairro para começar.</span>
+          </li>
+          <li>
+            <span class="amostra-cores" aria-hidden="true"></span>
+            <span>Verde está perto, vermelho está longe.</span>
+          </li>
+          <li>
+            <svg class="icone" aria-hidden="true"><use href="#i-seta" /></svg>
+            <span>Siga a seta até descobrir o bairro do dia.</span>
+          </li>
+        </ul>
 
         <button id="compartilhar-btn" class="botao-claro" type="button">
           <svg class="icone" aria-hidden="true"><use href="#i-copiar" /></svg>
@@ -101,7 +132,7 @@
     <div id="celebration" class="celebracao" role="status">
       <div id="confete" aria-hidden="true"></div>
       <div class="placa placa-grande">
-        <small>Parabéns! O bairro de hoje é</small>
+        <small id="celebracao-texto">Parabéns! O bairro de hoje é</small>
         <span id="bairro-acertado"></span>
       </div>
     </div>
@@ -123,9 +154,17 @@
           <span>A distância e a seta mostram o caminho do seu palpite até o bairro certo.</span>
         </li>
       </ul>
-      <p>Está difícil? <strong>Mostrar Regiões</strong> desenha as regiões da cidade no mapa.</p>
+      <p>Está difícil? <strong>Mostrar Regiões</strong> desenha as regiões da cidade no mapa. Depois de 4 palpites, <strong>Dica</strong> mostra as iniciais do bairro; a partir do 6º, dá para <strong>Pular</strong>.</p>
+      <p>Quando terminar, <strong>Jogar mais</strong> abre o modo infinito, com bairros sorteados ao acaso.</p>
       <p>O bairro muda todo dia. Para voltar amanhã, adicione o site à tela inicial pelo menu do navegador.</p>
       <button id="fechar-btn" class="botao-principal" type="button">Entendi</button>
+    </dialog>
+
+    <dialog id="confirmar-pular" aria-labelledby="pular-titulo">
+      <h2 id="pular-titulo">Pular o bairro do dia?</h2>
+      <p>Você vai ver a resposta e não poderá mais tentar hoje.</p>
+      <button id="cancelar-pular-btn" class="botao-principal" type="button">Continuar tentando</button>
+      <button id="confirmar-pular-btn" class="botao-discreto" type="button">Pular e ver a resposta</button>
     </dialog>
 
     <script type="module" src="/main.js"></script>
