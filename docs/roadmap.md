@@ -2,6 +2,8 @@
 
 Proposta de 27/12/2026, ainda não aprovada item a item. A ordem importa: estatísticas dependem do sorteio e da partida salva.
 
+Antes de implementar um item, atualizar [regras-de-negocio.md](regras-de-negocio.md).
+
 ## 1. Base confiável
 - [ ] Corrigir os itens de [problemas.md](problemas.md)
 - [ ] Sorteio por lista embaralhada, passando pelos 164 bairros antes de repetir
