@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tightened the Content Security Policy to same-origin scripts, styles and fonts.
 - The daily neighborhood now follows a fixed shuffled order, using all 164 before repeating.
 - Guess colors now go from green (near) to yellow to red (25 km or more).
+- New visual design inspired by Rio street signs, the Copacabana sidewalk and Sugarloaf Mountain, with a side-by-side layout on desktop.
+- The map now frames the silhouette and the latest guess, and each guess shows an arrow pointing to the answer.
 - Simplified the bundled maps, cutting the JavaScript download from 2.3 MB to 264 KB with the same distances and directions.
 
 ### Fixed

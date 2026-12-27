@@ -1,0 +1,46 @@
+# Design
+
+Atualizado em 27/12/2026. O desenho segue as regras de [regras-de-negocio.md](regras-de-negocio.md); regra nova entra lá antes de ganhar tela.
+
+## Conceito
+O Rio visto da rua:
+- **Placa de rua azul** (`.placa`): logo, resultado e celebração. Reservar para nomes importantes; não usar em textos comuns.
+- **Calçadão de Copacabana** (`src/assets/calcadao.svg`): faixa única que separa o topo do jogo.
+- **Paisagem** no topo: Corcovado, Pão de Açúcar, bondinho e mar. É um SVG dentro do `index.html`.
+
+A silhueta é a estrela da tela: o mapa fica limpo, sem textura nem enfeite.
+
+## Cores
+Vivas e saturadas, em blocos chapados; evitar tons pastel (pedido do usuário). Variáveis no início do `style.css`.
+
+| Variável | Uso |
+|---|---|
+| `--placa` | Placas, ação principal e setas |
+| `--tinta` | Texto, bordas fortes e silhueta (com contorno branco) |
+| `--sol` | Botões secundários, foco e botão ativo |
+| `--mapa` | Fundo do mapa |
+| `--fundo`, `--papel`, `--linha` | Página, superfícies e divisórias |
+| `--alerta` | Só mensagem de erro |
+| `--escala` | Legenda de proximidade; deve combinar com `calcularCor` em `src/game.js` |
+
+As regiões usam `CORES_REGIOES`, em `src/map.js`, fora da escala verde-amarelo-vermelho para não confundir com os palpites.
+
+## Fontes
+Barlow Condensed (600 e 700) nos títulos, nomes de bairros e placas; Barlow (400 e 600) no resto. Vêm do npm (`@fontsource`) e são servidas pelo próprio site.
+
+## Layout
+O uso principal é no celular: desenhar e conferir primeiro em 375 px, depois no desktop, que também precisa ficar completo.
+- Acima de 820 px: mapa à esquerda, palpites à direita.
+- Até 820 px: uma coluna, na ordem mapa, campo, placar e palpites. O botão "Como jogar" vira "?".
+- Conferir também em 320 px de largura.
+
+## Ícones
+Ficam no bloco `.icones` do `index.html` e são usados com `<use href="#i-nome">`. A seta aponta para o norte e gira conforme `DIRECOES`, em `src/dom.js`.
+
+## Animações
+- Ambiente: bondinho, nuvens e ondas, sem parar; a silhueta pulsa três vezes ao abrir.
+- Resposta: o palpite entra na lista e no mapa, o campo treme no erro, e a placa cai balançando com confete no acerto.
+
+Quem ativa "reduzir movimento" no sistema vê tudo parado e sem confete. Toda animação nova precisa respeitar isso.
+
+Animar só `transform` e `opacity`. Outras propriedades (`fill-opacity`, tamanho, cor) fazem o navegador repintar a cada quadro: a silhueta com `fill-opacity` ocupava cerca de 20% da linha principal em um celular lento simulado; com `opacity`, cerca de 1%.

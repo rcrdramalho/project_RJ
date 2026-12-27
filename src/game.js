@@ -21,9 +21,10 @@ import {
   updateMelhorPalpite,
   updateDicaProximidade,
   setShareFeedback,
+  liberarPalpites,
   bloquearPalpites,
-  clearResultado,
-  appendMensagem,
+  mostrarErro,
+  limparErro,
   renderResultados,
   showCelebration,
 } from "./dom";
@@ -32,13 +33,14 @@ import {
   addFeatureLayer,
   addRegioesControl,
   configureMapBounds,
+  enquadrar,
 } from "./map";
 
 const DISTANCIA_MAXIMA_COR = 25;
 
 function calcularCor(distance) {
   const proximidade = 1 - Math.min(distance / DISTANCIA_MAXIMA_COR, 1);
-  return `hsl(${proximidade * 120}, 100%, 45%)`;
+  return `hsl(${proximidade * 120}, 92%, ${proximidade > 0.5 ? 58 - proximidade * 22 : 47}%)`;
 }
 
 function classificarProximidade(distance) {
@@ -61,7 +63,7 @@ export function initGame() {
   const hoje = new Date();
   const diaDaPartida = getChaveDoDia(hoje);
   const bairroPrinc = getBairroDoDia(hoje);
-  const { map } = createGameMap(bairroPrinc);
+  const { map, hiddenLayer } = createGameMap(bairroPrinc);
   const elements = getElements();
 
   const state = {
@@ -69,6 +71,7 @@ export function initGame() {
     bairrocerto: "",
     bairrosDigitados: [],
     palpitesEmOrdem: [],
+    ultimoPalpite: null,
     tentativas: 0,
   };
 
@@ -79,10 +82,12 @@ export function initGame() {
   );
   bindHelpModal(elements);
   addRegioesControl(map, regioesData);
-  configureMapBounds(map);
+  configureMapBounds(map, bairrosData);
   updateTentativas(elements.tentativasCount, state.tentativas);
   updateMelhorPalpite(elements.melhorPalpite, state.bairrosDigitados);
-  updateDicaProximidade(elements.dicaProximidade, null);
+  updateDicaProximidade(elements.dicaProximidade, state.ultimoPalpite);
+  renderResultados(elements.resultado, state);
+  liberarPalpites(elements);
 
   function compartilharProgresso() {
     const resumo = montarResumoCompartilhavel(state);
@@ -90,9 +95,9 @@ export function initGame() {
     navigator.clipboard
       .writeText(resumo)
       .then(function () {
-        setShareFeedback(elements.compartilharBtn, "Progresso copiado!");
+        setShareFeedback(elements.compartilharTexto, "Progresso copiado!");
         setTimeout(function () {
-          setShareFeedback(elements.compartilharBtn, "Compartilhar progresso");
+          setShareFeedback(elements.compartilharTexto, "Compartilhar progresso");
         }, 2000);
       })
       .catch(function () {
@@ -111,7 +116,7 @@ export function initGame() {
     });
   }
 
-  function registrarPalpite(feature) {
+  function registrarPalpite(feature, { animar }) {
     const centroideCorreto = bairroPrinc.properties.centro;
     const centroidePalpite = feature.properties.centro;
     const distance = calcularDistancia(centroideCorreto, centroidePalpite, {
@@ -122,10 +127,12 @@ export function initGame() {
       distancia: distance,
       direcao: obterDirecao(centroidePalpite, centroideCorreto),
       faixaProximidade: classificarProximidade(distance),
+      cor: calcularCor(distance),
       feature,
     };
 
     state.tentativas += 1;
+    state.ultimoPalpite = palpite;
     state.palpitesEmOrdem.push(palpite.nome);
     state.bairrosDigitados.push(palpite);
     state.bairrosDigitados.sort((a, b) => a.distancia - b.distancia);
@@ -137,9 +144,9 @@ export function initGame() {
       const layer = addFeatureLayer(map, feature, {
         style: function () {
           return {
-            color: "green",
-            fillColor: "green",
-            fillOpacity: 0.8,
+            color: "#101820",
+            fillColor: "#00a651",
+            fillOpacity: 1,
             weight: 3,
             className: "bairro-correto",
           };
@@ -147,18 +154,30 @@ export function initGame() {
         popupFactory: createPopupBairro,
       });
 
-      map.fitBounds(layer.getBounds(), { padding: [50, 50] });
+      hiddenLayer.remove();
+      enquadrar(map, layer.getBounds(), animar);
       state.acertou = true;
       state.bairrocerto = palpite.nome;
       bloquearPalpites(elements);
     } else {
-      const fillColor = calcularCor(distance);
-      addFeatureLayer(map, feature, {
+      const layer = addFeatureLayer(map, feature, {
         style: function () {
-          return { color: "gray", fillColor, fillOpacity: 100 };
+          return {
+            color: "#101820",
+            fillColor: palpite.cor,
+            fillOpacity: 1,
+            weight: 1.5,
+            className: "bairro-palpite",
+          };
         },
         popupFactory: createPopupBairro,
       });
+
+      enquadrar(
+        map,
+        hiddenLayer.getBounds().extend(layer.getBounds()),
+        animar
+      );
     }
 
     renderResultados(elements.resultado, state);
@@ -175,26 +194,21 @@ export function initGame() {
     const feature = encontrarBairro(textoDigitado);
 
     if (!feature) {
-      clearResultado(elements.resultado);
-      appendMensagem(
-        elements.resultado,
-        "p",
+      mostrarErro(
+        elements,
         "Bairro inválido. Escolha um bairro listado nas sugestões."
       );
       return;
     }
 
-    registrarPalpite(feature);
+    limparErro(elements.input);
+    registrarPalpite(feature, { animar: true });
     salvarPalpites(diaDaPartida, state.palpitesEmOrdem);
     elements.input.value = "";
 
     if (state.acertou) {
       setTimeout(function () {
-        showCelebration(
-          elements.celebration,
-          elements.bairroAcertado,
-          state.bairrocerto
-        );
+        showCelebration(elements, state.bairrocerto);
       }, 500);
     }
   }
@@ -204,7 +218,7 @@ export function initGame() {
       const feature = encontrarBairro(String(nome));
 
       if (feature && !state.acertou) {
-        registrarPalpite(feature);
+        registrarPalpite(feature, { animar: false });
       }
     }
   }

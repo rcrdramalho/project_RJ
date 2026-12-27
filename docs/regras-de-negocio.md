@@ -19,7 +19,7 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
 - **RN-04:** o dia vira à meia-noite do aparelho do jogador, não no horário do Rio. Uma página já aberta mantém o bairro até ser recarregada.
 
 ## Início da partida
-- **RN-05:** a silhueta do bairro correto aparece em preto desde o início, sem nome e sem mapa de fundo.
+- **RN-05:** a silhueta do bairro correto aparece em cor escura, no centro do mapa, desde o início, sem nome e sem mapa de fundo.
 - **RN-06:** a partida do dia fica salva no navegador. Recarregar traz de volta os palpites, as tentativas e o resultado; no dia seguinte começa uma partida nova. Se o navegador bloquear o armazenamento, o jogo funciona sem salvar.
 
 ## Palpites
@@ -32,7 +32,7 @@ As regras abaixo descrevem o jogo **como ele funciona hoje**. Se o código não 
 
 ## Dicas após cada palpite
 - **RN-13:** a distância é medida em km, em linha reta, entre os centros (centroides) dos dois bairros, e aparece com duas casas decimais.
-- **RN-14:** a direção vai do bairro palpitado para o correto e combina norte/sul com leste/oeste. Um eixo só entra se a diferença passar de 0,01 grau (cerca de 1 km); se nenhum passar, aparece "muito perto".
+- **RN-14:** a direção vai do bairro palpitado para o correto e combina norte/sul com leste/oeste (por exemplo, "nordeste"), com uma seta. Um eixo só entra se a diferença passar de 0,01 grau (cerca de 1 km); se nenhum passar, aparece "muito perto".
 - **RN-15:** a faixa de proximidade segue a tabela:
 
   | Distância | Faixa |

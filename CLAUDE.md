@@ -21,6 +21,7 @@ Requer Node 22.12 ou mais novo. Ainda não há testes automatizados: conferir mu
 ## Documentação
 Ler o arquivo do assunto antes de mexer nele e atualizá-lo na mesma mudança.
 - [docs/regras-de-negocio.md](docs/regras-de-negocio.md): como o jogo se comporta, com regras numeradas (RN-01...)
+- [docs/design.md](docs/design.md): conceito visual, cores, fontes, artes e animações
 - [docs/arquitetura.md](docs/arquitetura.md): módulos, dados e fluxo do palpite
 - [docs/problemas.md](docs/problemas.md): bugs conhecidos, com causa e local
 - [docs/roadmap.md](docs/roadmap.md): melhorias propostas e decisões em aberto

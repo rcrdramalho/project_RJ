@@ -1,31 +1,54 @@
 import leaflet from "leaflet";
 
+// Fora da escala verde-amarelo-vermelho, para não confundir com os palpites.
 const CORES_REGIOES = [
-  "#d62728",
-  "#1f77b4",
-  "#2ca02c",
-  "#9467bd",
-  "#ff7f0e",
-  "#17817f",
-  "#8c564b",
-  "#e377c2",
-  "#5c6b00",
+  "#c2185b",
+  "#1a237e",
+  "#00796b",
+  "#7b1fa2",
+  "#8d4e2a",
+  "#3f51b5",
+  "#455a64",
+  "#ec407a",
+  "#0097a7",
 ];
 
 export function createGameMap(bairroPrinc) {
   const hiddenLayer = leaflet.geoJSON(bairroPrinc, {
     style: function () {
-      return { color: "black", fillColor: "black", fillOpacity: 100 };
+      return {
+        color: "#ffffff",
+        fillColor: "#101820",
+        fillOpacity: 1,
+        weight: 2,
+        className: "silhueta",
+      };
     },
   });
 
-  const map = leaflet
-    .map("mapid")
-    .setView([...bairroPrinc.properties.centro].reverse(), 10);
+  const map = leaflet.map("mapid", {
+    minZoom: 9,
+    maxZoom: 14,
+    zoomSnap: 0.25,
+    zoomControl: false,
+  });
 
+  leaflet.control
+    .zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" })
+    .addTo(map);
+  enquadrar(map, hiddenLayer.getBounds(), false);
   hiddenLayer.addTo(map);
 
   return { map, hiddenLayer };
+}
+
+export function enquadrar(map, limites, animar) {
+  // O espaço maior em cima evita que os botões do mapa cubram os bairros.
+  map.fitBounds(limites, {
+    paddingTopLeft: [28, 66],
+    paddingBottomRight: [28, 28],
+    animate: animar,
+  });
 }
 
 export function addFeatureLayer(map, feature, options) {
@@ -62,7 +85,10 @@ export function addRegioesControl(map, regioesData) {
         "leaflet-bar leaflet-control"
       );
       container.innerHTML =
-        '<button id="botaoRegioes" class="botao-regioes">Mostrar Regiões</button>';
+        '<button id="botaoRegioes" class="botao-regioes" type="button" aria-pressed="false">Mostrar Regiões</button>';
+
+      const botao = container.firstElementChild;
+      leaflet.DomEvent.disableClickPropagation(container);
 
       let modoFacilAtivo = false;
       let contornos = [];
@@ -72,25 +98,32 @@ export function addRegioesControl(map, regioesData) {
           regioesData.features.forEach(function (regiao, indice) {
             const contorno = leaflet.geoJSON(regiao, {
               style: function () {
-                return { color: CORES_REGIOES[indice % CORES_REGIOES.length] };
+                return {
+                  color: "#ffffff",
+                  weight: 2,
+                  fillColor: CORES_REGIOES[indice % CORES_REGIOES.length],
+                  fillOpacity: 0.65,
+                };
               },
               onEachFeature: function (feature, layer) {
                 layer.bindPopup(feature.properties.subprefeitura);
               },
             });
-            contorno.addTo(leafletMap);
+            contorno.addTo(leafletMap).bringToBack();
             contornos.push(contorno);
           });
 
-          document.getElementById("botaoRegioes").innerHTML = "Ocultar Regiões";
+          botao.textContent = "Ocultar Regiões";
           modoFacilAtivo = true;
         } else {
           contornos.forEach((contorno) => leafletMap.removeLayer(contorno));
           contornos = [];
 
-          document.getElementById("botaoRegioes").innerHTML = "Mostrar Regiões";
+          botao.textContent = "Mostrar Regiões";
           modoFacilAtivo = false;
         }
+
+        botao.setAttribute("aria-pressed", String(modoFacilAtivo));
       };
 
       return container;
@@ -100,8 +133,7 @@ export function addRegioesControl(map, regioesData) {
   map.addControl(new BotaoRegioes());
 }
 
-export function configureMapBounds(map) {
-  map.setMinZoom(9);
-  map.setMaxZoom(14);
-  map.setMaxBounds(map.getBounds());
+export function configureMapBounds(map, bairrosData) {
+  const cidade = leaflet.geoJSON(bairrosData).getBounds();
+  map.setMaxBounds(cidade.pad(0.6));
 }
